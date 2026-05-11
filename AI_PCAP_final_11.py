@@ -8621,38 +8621,41 @@ class _Telnet:
 
 
 def _ssh_connect_exos(host, username, password):
-    """SSH connect with EXOS-compatible algorithm settings (handles older key types)."""
+    """SSH connect with EXOS-compatible algorithm settings.
+    Patches paramiko's preferred key list BEFORE negotiation so old EXOS
+    firmware (ssh-rsa / ssh-dss only) is accepted by paramiko 3+/5+.
+    """
     import paramiko
-    c = paramiko.SSHClient()
-    c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    # Build transport with legacy algorithm support for older EXOS firmware
-    # (re-enables ssh-rsa / ssh-dss host keys disabled in paramiko 3+ / OpenSSH 8.8+)
-    transport_params = {
-        'disabled_algorithms': dict(
-            pubkeys=['rsa-sha2-256', 'rsa-sha2-512'],   # force ssh-rsa for old switches
-        )
-    }
+    import socket as _socket
+
+    # Patch paramiko's preferred keys to include legacy types BEFORE any Transport is created.
+    # This must happen at the class level because Transport reads it at __init__ time.
+    _orig_keys = paramiko.Transport._preferred_keys
+    paramiko.Transport._preferred_keys = (
+        'ssh-rsa', 'ssh-dss',
+        'ecdsa-sha2-nistp256', 'ecdsa-sha2-nistp384', 'ecdsa-sha2-nistp521',
+        'rsa-sha2-256', 'rsa-sha2-512',
+        'ssh-ed25519',
+    )
+
     try:
-        c.connect(hostname=host, username=username, password=password,
-                  timeout=15, look_for_keys=False, allow_agent=False,
-                  **transport_params)
-    except paramiko.ssh_exception.NoValidConnectionsError:
-        raise
-    except Exception:
-        # Last resort: disable ALL key-exchange restrictions for very old firmware
-        c2 = paramiko.SSHClient()
-        c2.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-        t = paramiko.Transport((host, 22))
+        sock = _socket.create_connection((host, 22), timeout=15)
+        t = paramiko.Transport(sock)
         t.connect()
-        # Manually set legacy preferred algorithms
-        t.get_security_options().key_types = (
-            ['ssh-rsa', 'ssh-dss'] +
-            list(t.get_security_options().key_types)
-        )
-        t.auth_password(username, password)
-        c2._transport = t
-        return c2
-    return c
+        opts = t.get_security_options()
+        # Also patch key_types on the live transport in case it was already negotiated
+        try:
+            opts.key_types = list(paramiko.Transport._preferred_keys)
+        except Exception:
+            pass
+        t.auth_password(username=username, password=password)
+        c = paramiko.SSHClient()
+        c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+        c._transport = t
+        return c
+    finally:
+        # Restore original so we don't affect other SSH connections
+        paramiko.Transport._preferred_keys = _orig_keys
 
 
 def _ssh_exec_exos(client, cmd, timeout=30):
@@ -8667,27 +8670,23 @@ def _ssh_exec_exos(client, cmd, timeout=30):
 def _ssh_check_exos(host, username, password):
     """Pre-flight SSH auth check. Returns (ok: bool, reason: str)."""
     try:
-        import paramiko
-        c = paramiko.SSHClient()
-        c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+        import paramiko, socket as _socket
+        _orig_keys = paramiko.Transport._preferred_keys
+        paramiko.Transport._preferred_keys = (
+            'ssh-rsa', 'ssh-dss',
+            'ecdsa-sha2-nistp256', 'ecdsa-sha2-nistp384', 'ecdsa-sha2-nistp521',
+            'rsa-sha2-256', 'rsa-sha2-512',
+            'ssh-ed25519',
+        )
         try:
-            c.connect(hostname=host, username=username, password=password,
-                      timeout=8, look_for_keys=False, allow_agent=False,
-                      disabled_algorithms=dict(pubkeys=['rsa-sha2-256','rsa-sha2-512']))
-        except Exception:
-            # Fallback: try with legacy key types re-enabled via transport
-            c2 = paramiko.SSHClient()
-            c2.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-            t = paramiko.Transport((host, 22))
+            sock = _socket.create_connection((host, 22), timeout=8)
+            t = paramiko.Transport(sock)
             t.connect()
-            opts = t.get_security_options()
-            opts.key_types = ['ssh-rsa', 'ssh-dss'] + list(opts.key_types)
-            t.auth_password(username, password)
-            c2._transport = t
-            c2.close()
-            return True, 'SSH auth successful (legacy key type)'
-        c.close()
-        return True, 'SSH auth successful'
+            t.auth_password(username=username, password=password)
+            t.close()
+        finally:
+            paramiko.Transport._preferred_keys = _orig_keys
+        return True, 'SSH auth successful (legacy key type accepted)'
     except Exception as e:
         return False, str(e)
 
