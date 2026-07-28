@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="ad-bg" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%"   stop-color="#080C18"/>
+      <stop offset="100%" stop-color="#0E0820"/>
+    </linearGradient>
+    <linearGradient id="ad-hex" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%"   stop-color="#4F8CFF"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="ad-nb" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%"   stop-color="#7ABAFF"/>
+      <stop offset="100%" stop-color="#4F8CFF"/>
+    </linearGradient>
+    <linearGradient id="ad-np" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%"   stop-color="#A07CF0"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <radialGradient id="ad-core" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#22EEFF"/>
+      <stop offset="48%"  stop-color="#4F8CFF"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </radialGradient>
+    <filter id="ad-glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="ad-sg" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="1.3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Dark rounded-square background -->
+  <rect width="64" height="64" rx="13" fill="url(#ad-bg)"/>
+
+  <!-- Hexagon border -->
+  <polygon points="32,8 52.8,20 52.8,44 32,56 11.2,44 11.2,20"
+           fill="none" stroke="url(#ad-hex)" stroke-width="1.5" opacity="0.85"/>
+
+  <!-- Spokes -->
+  <line x1="32" y1="32" x2="32" y2="18" stroke="#4F8CFF" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+  <line x1="32" y1="32" x2="44" y2="25" stroke="#5A7EF0" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+  <line x1="32" y1="32" x2="44" y2="39" stroke="#6B6CE0" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+  <line x1="32" y1="32" x2="32" y2="46" stroke="#7C3AED" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+  <line x1="32" y1="32" x2="20" y2="39" stroke="#7C3AED" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+  <line x1="32" y1="32" x2="20" y2="25" stroke="#6448E8" stroke-width="1.2" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- Outer mesh -->
+  <line x1="32" y1="18" x2="44" y2="25" stroke="#4F8CFF" stroke-width="0.8" opacity="0.30"/>
+  <line x1="44" y1="25" x2="44" y2="39" stroke="#6B6CE0" stroke-width="0.8" opacity="0.30"/>
+  <line x1="44" y1="39" x2="32" y2="46" stroke="#7C3AED" stroke-width="0.8" opacity="0.30"/>
+  <line x1="32" y1="46" x2="20" y2="39" stroke="#7C3AED" stroke-width="0.8" opacity="0.30"/>
+  <line x1="20" y1="39" x2="20" y2="25" stroke="#6448E8" stroke-width="0.8" opacity="0.30"/>
+  <line x1="20" y1="25" x2="32" y2="18" stroke="#4F8CFF" stroke-width="0.8" opacity="0.30"/>
+
+  <!-- Packet indicators -->
+  <rect x="30.5" y="23.5" width="3" height="3" rx="0.75" fill="#22EEFF" opacity="0.90" filter="url(#ad-sg)"/>
+  <rect x="39.5" y="27.5" width="3" height="3" rx="0.75" fill="#4F8CFF" opacity="0.85" filter="url(#ad-sg)"/>
+
+  <!-- Outer nodes -->
+  <circle cx="32" cy="18" r="3.25" fill="url(#ad-nb)" filter="url(#ad-sg)"/>
+  <circle cx="44" cy="25" r="3.25" fill="url(#ad-nb)" filter="url(#ad-sg)"/>
+  <circle cx="44" cy="39" r="3.25" fill="url(#ad-np)" filter="url(#ad-sg)"/>
+  <circle cx="32" cy="46" r="3.25" fill="url(#ad-np)" filter="url(#ad-sg)"/>
+  <circle cx="20" cy="39" r="3.25" fill="url(#ad-np)" filter="url(#ad-sg)"/>
+  <circle cx="20" cy="25" r="3.25" fill="url(#ad-nb)" filter="url(#ad-sg)"/>
+
+  <!-- Center hub -->
+  <circle cx="32" cy="32" r="8.5" fill="none" stroke="#22EEFF" stroke-width="0.6" opacity="0.28"/>
+  <circle cx="32" cy="32" r="6.5" fill="url(#ad-core)" filter="url(#ad-glow)"/>
+  <circle cx="32" cy="32" r="3"   fill="#FFFFFF" opacity="0.96"/>
+</svg>

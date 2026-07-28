@@ -1,0 +1,69 @@
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+MANIFEST
+
+# ── Virtual environments ───────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+.env/
+
+# ── Runtime capture & output data — NEVER commit these ────────────────────────
+# Real switch captures can be 80MB+; keep them local only
+captures/
+output/
+*.pcap
+*.pcapng
+*.cap
+
+# ── Secrets & local config ─────────────────────────────────────────────────────
+.env
+*.env
+.env.*
+config.local.*
+secrets.*
+.secrets/
+
+# ── macOS ──────────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# ── IDEs ───────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── Pytest / coverage ──────────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ── mypy / type checking ───────────────────────────────────────────────────────
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Phase 0 auth — runtime artifacts (contain password hashes / per-user data)
+users.db
+user_data/
+
+# Phase 1P — .env is already ignored above (.env / *.env / .env.*); keep the
+# committed template so contributors know what to configure.
+!.env.example
+
+# Per-user uploaded PCAPs/CSVs (Phase 2 disk isolation)
+test_pcaps/_users/

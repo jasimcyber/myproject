@@ -1,0 +1,59 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+#  systemd unit — AI PCAP Analyzer  (Linux hosting)
+# ═══════════════════════════════════════════════════════════════════════════════
+# Install:
+#   sudo useradd --system --create-home --home-dir /opt/aipcap aipcap   # dedicated user
+#   sudo rsync -a ./ /opt/aipcap/                                       # deploy the code
+#   # Use a venv — system `pip install` fails under PEP 668 (externally-managed) on
+#   # current Debian/Ubuntu, and keeps deps off the system python.
+#   sudo -u aipcap python3 -m venv /opt/aipcap/venv
+#   sudo -u aipcap /opt/aipcap/venv/bin/pip install -r /opt/aipcap/requirements.txt \
+#        -r /opt/aipcap/requirements-scale.txt
+#   sudo cp deploy/aipcap.service /etc/systemd/system/aipcap.service
+#   sudo cp .env.example /opt/aipcap/.env   &&   sudo -e /opt/aipcap/.env   # set secrets
+#   sudo systemctl daemon-reload && sudo systemctl enable --now aipcap
+#   journalctl -u aipcap -f          # watch logs / the startup banner
+#
+# Runs ONE instance bound to loopback; nginx (deploy/nginx-aipcap.conf) fronts it with
+# TLS. Do NOT run multiple instances — the per-user isolation and the switch-mirror
+# lease live in ONE process's memory; a second instance cannot see the first's state
+# (that needs a shared store — Phase 5).
+
+[Unit]
+Description=AI PCAP Analyzer (live ERSPAN capture + analysis dashboard)
+Documentation=file:/opt/aipcap/docs/hosting.md
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aipcap
+Group=aipcap
+WorkingDirectory=/opt/aipcap
+
+# Secrets & backend selection (DATABASE_URL / REDIS_URL / LEASE_* / MINIO_*).
+# Unset DATABASE_URL/REDIS_URL here to fall back to SQLite + in-memory sessions.
+EnvironmentFile=/opt/aipcap/.env
+
+# Loopback-only: reachable ONLY through the nginx TLS proxy, never directly.
+# Uses the venv python so the installed deps are found.
+ExecStart=/opt/aipcap/venv/bin/python3 /opt/aipcap/AI_PCAP_merged.py --no-browser --bind 127.0.0.1 --web-port 8765
+
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+
+# Live ERSPAN capture sniffs GRE off an interface (dumpcap/tcpdump), which needs raw
+# sockets. Grant the capability to the service (and its capture children) rather than
+# running as root. Keep NoNewPrivileges compatible by using ambient caps.
+AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN
+NoNewPrivileges=true
+
+# Filesystem hardening — the app still needs to write captures/ and user_data/.
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/aipcap
+
+[Install]
+WantedBy=multi-user.target

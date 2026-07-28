@@ -1,0 +1,2 @@
+# Small reference .pcap files for deterministic unit tests live here.
+# These ARE committed (unlike captures/ which holds live runtime data).

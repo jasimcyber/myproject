@@ -1,0 +1,406 @@
+# Network Packet Analyser — Claude Context
+
+**Project**: AI-Powered PCAP & Network Packet Analyser for EXOS Switch Validation
+**Team**: Hema Priya Lakshmi, Ahmed Jasim, Akshaya Kumar
+**Repository**: https://github.com/hramaiah_extr/Network-Packet-Analyser
+**Active Branch**: `update/claude-context-june2026`
+**Last Updated**: July 2026 (Claude Chat session — see bottom for Claude Code handoff)
+
+---
+
+## Quick Summary for AI Sessions
+
+Start any Claude Code session with:
+> "I'm working on the Network-Packet-Analyser project. Read .claude-context first, then [your task]."
+
+This file captures the **exact implemented state** — use it to skip re-explaining context.
+
+---
+
+## Project Mission
+
+An AI-powered network troubleshooting tool for Extreme Networks EXOS switches. Captures, decodes, and analyses network traffic with Wireshark-level fidelity, then applies AI (Claude/Ollama/OpenAI) to explain findings in plain English.
+
+---
+
+## Architecture
+
+### Entry Point
+**`AI_PCAP_Analyser.py`** — monkey-patch launcher, ~2935 lines.
+- Loads compiled `.pyc` from `__pycache__/` (CPython 3.14)
+- Base engine: `AI_PCAP_final_ma12.cpython-314.pyc` (not editable)
+- Improvements: `AI_PCAP_improvements.cpython-314.pyc`
+- **All new features MUST go through monkey-patching here or as separate importable modules**
+
+### Real Editable Source Files
+| File | Purpose | Status |
+|---|---|---|
+| `AI_PCAP_Analyser.py` | Launcher + all runtime patches | Live — contains sections 1–7 |
+| `packet_enhancements.py` | Wireshark parity enrichment (7 gaps) | Live |
+| `protocol_extensions.py` | 19 additional protocol decoders | Live — wired in section 6b-3 |
+| `wireshark_parity.py` | 57 Wireshark gaps backend + UI | Live — wired in section 6n |
+| `snmp_trap_analyzer.py` | SNMP trap parsing | Live |
+| `parsers/__init__.py` | Parser module stub | Not wired |
+| `engine/__init__.py` | Engine module stub | Not wired |
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Language | Python 3.14+ (required — pyc files are CPython 3.14) |
+| Web server | Built-in `http.server` (NOT FastAPI) |
+| AI backends | Ollama llama3.2 (default), Claude API, OpenAI |
+| Switch access | paramiko SSH, Telnet fallback, legacy ssh-rsa fix applied |
+| Packet parsing | Custom inline in compiled engine + `_patched_parse_one()` |
+| Enrichment | `packet_enhancements.py` + `wireshark_parity.py` |
+| UI | Pure HTML/CSS/JS injected into server responses (no React) |
+| Dashboards | `/` classic (redirects to /v2), `/?classic=1` force classic, `/v2` modern, `/multi` multi-switch |
+
+---
+
+## What Was Implemented Previous Session (June 2026)
+
+### A. `protocol_extensions.py` — 19 New Protocol Decoders
+Wired into `_patched_parse_one()` in launcher section 6b.
+
+**EtherType decoders** (triggered when proto starts with `ET-0x...`):
+- EAPoL (0x888E) — 802.1X authentication frames
+- LACP / Marker (0x8809) — link aggregation
+- PPPoE Discovery (0x8863) and Session (0x8864)
+- MPLS Unicast (0x8847) and Multicast (0x8848)
+- QinQ / 802.1ad (0x88A8) — double-tagged VLAN
+
+**IP protocol decoders** (triggered on `pkt.ip_proto`):
+- VRRP (112), OSPF (89), EIGRP (88), PIM (103), GRE (47), IPSec ESP (50)/AH (51), SCTP (132)
+
+**UDP port decoders**: VXLAN (4789), RADIUS (1812/1813/1645/1646), DHCPv6 (546/547), NetFlow v5/v9 (2055/9996), IPFIX (4739)
+
+**TCP port decoders**: TACACS+ (49)
+
+Public API: `try_ethertype_extension(pkt, ethertype, data)`, `try_ip_proto_extension(pkt, proto, data)`, `try_udp_extension(pkt, sport, dport, data)`, `try_tcp_extension(pkt, sport, dport, data)`
+
+### B. `wireshark_parity.py` — 57 Wireshark Gaps Closed
+Wired via `apply_all_patches(base)` in launcher section 6n. **125/125 tests pass** (18 test sections).
+
+Backend enrichments: delta time, stream index, TCP flags detail (RFC 793 correct bit values), DSCP/ECN, gratuitous ARP, ICMP unreachable inner-packet decode, protocol hierarchy, conversations (IPv4/IPv6/TCP/UDP), endpoints, packet length distribution, service RTT, TCP SEQ/ACK cross-ref, DHCP transaction tracker, TLS SNI/cipher/ALPN decode, truncation awareness, PCAPng detection.
+
+UI injections: row coloring, Expert Info panel, Follow Stream modal, Protocol Hierarchy card, Conversations/Endpoints cards, packet size histogram, service RTT stats, DHCP timeline, delta/stream/VLAN columns, right-click context menu, Find Packet (Ctrl+F), Go-to-Packet (Ctrl+G), Mark/Unmark (Ctrl+M).
+
+New API routes: `GET /api/stream/<idx>`, `GET /api/export-pcap[?stream=<idx>]`
+
+**Important**: `wireshark_parity.py`'s CSS/JS bulk (`wireshark-parity.css`, `wireshark-parity.js`) is **already served from `frontend/components/`** via `<link>`/`<script src>` — this module is fully migrated to the external-static-file pattern. Only a small inline `<style id="ws-coloring-css">` block and the modal/menu skeleton HTML remain inline in `_build_coloring_css()` / `STATIC_DIVS_HTML` (small, ~2KB, low priority to extract).
+
+### C. `AI_PCAP_Analyser.py` — Launcher Wiring
+Section 6b-3 imports `protocol_extensions`; section 6n imports `wireshark_parity` (`apply_all_patches(base)`, right before `if __name__ == '__main__'`). Both wrapped in `try/except ImportError`.
+
+---
+
+## What's New This Session (July 2026) — Repo Audit + Frontend Wiring
+
+Ran a full audit of the branch to reconcile `.claude-context` against actual repo state. Two undocumented files exist and are **live**: `packet_enhancements.py` (58,590 bytes) and `snmp_trap_analyzer.py` (99,662 bytes) — both already marked "Live" above, no drift found there.
+
+The bigger finding was in `frontend/components/` — it had grown to **13 files**, not the 4 originally documented, and most weren't actually wired into the launcher yet (extracted but not switched over). This was fixed in the same session — see Migration Status below.
+
+---
+
+## Frontend/Backend Separation — Migration Status (audited July 2026, wired same session)
+
+`frontend/components/` has 13 files. As of this session, **11 of 13 are wired** — the launcher was edited directly and pushed to the branch (commit `4c14dd08`).
+
+### ✅ Fully wired (inline code removed, launcher loads from `/frontend/components/*`)
+| File(s) | Wired from |
+|---|---|
+| `switch-ui.css` / `switch-ui.js` | Section 6c-2 (Unified Switches UI) — wired pre-existing |
+| `flow-diagram.css` / `flow-diagram.js` | Section 6h (`_UI_CLEANUP_HTML`) — wired pre-existing |
+| `wireshark-parity.css` / `wireshark-parity.js` | `wireshark_parity.py` `_build_wireshark_js()` — wired pre-existing |
+| `ui-cleanup.css` / `ui-cleanup.js` | Section 6h (`_UI_CLEANUP_HTML`) — **wired this session** |
+| `flow-canvas-light.js` | **UN-WIRED (deprecated) 2026-07-01.** Was a dark→light color-remap for the OLD inline `#flow-cv` canvas. That canvas is now replaced by the transaction-aware diagram in `flow-diagram.js` (`#fr-root`, styled by `flow-diagram.css` incl. light mode). Keeping it resurrected the stale canvas over the new diagram and its global document-click listener caused Protocol Flow Summary tab lag. Do NOT re-wire — file left on disk but no longer injected. |
+| `theme.css` | Section 6k (`_THEME_HTML`, "Extreme Purple") — **wired this session**. The frontend file was a superset (had extra `.fp-tab` light-mode rules the inline copy lacked) — wiring picked those up |
+| `polish.css` | Section 6l (`_POLISH_HTML`) — **wired this session**, byte-identical |
+| `v2-dashboard.css` | Section 6m, `_V2_CSS` (/v2 dashboard) — **wired this session**, byte-identical |
+| `v2-charts.js` | Section 6m, `_V2_CHART_JS` — **wired this session**. Split: `var V2=...` per-request data stays inline (same pattern as `window._wsData`), static chart-drawing code now loads via deferred `<script src>` |
+| `viz-charts.js` | Section 6j (`_VIZ_HTML`, timeline/topology viz) — **wired this session**, byte-identical |
+
+Every swap was verified content-identical (or a confirmed superset) against the inline twin before switching, and `python3 -m py_compile AI_PCAP_Analyser.py` passed after. File dropped from 3645 → 2935 lines.
+
+### ❌ Not yet extracted at all — no frontend/ counterpart exists (unchanged from audit)
+| Source | Location | Size | Notes |
+|---|---|---|---|
+| `multi_switch_ui_html()` | `AI_PCAP_Analyser.py`, `def multi_switch_ui_html()` | ~7.4KB | Multi-switch capture form; 3 inline `<script>` blocks (`msAddRow`, `msStartCapture`, etc.) |
+| `ollama_cluster_ui_html()` | `AI_PCAP_Analyser.py`, `def ollama_cluster_ui_html()` | ~3.7KB | Ollama cluster config UI |
+| `_TIMESTAMP_FIX_JS` | `AI_PCAP_Analyser.py` section 6m | ~1.2KB | Human-readable TIME column formatter |
+| `_TREE_ENHANCE_HTML` | `AI_PCAP_Analyser.py` section 6n-pre | ~5.5KB | Wireshark-style packet detail tree readability CSS + tab-activation JS |
+
+These 4 are the only remaining frontend/backend separation work (~18KB). Next step if picked up: extract each into `frontend/components/`, verify content, then wire the same way as this session's changes.
+
+### Verification method used (for future reference)
+For each candidate: fetched the frontend file's exact content via `get_file_contents`, extracted the inline Python string's exact content via `text.index(...)` boundary search (not regex — regex re-escaping corrupted backslash sequences in one case), diffed them. Only after confirming byte-identical or superset did the inline block get replaced with a `<link>`/`<script src>` tag. This caught one true superset (theme.css/ui-cleanup.js had newer `.fp-tab` rules not yet in the inline copy) and corrected a wrong assumption (`flow-canvas-light.js` was suspected orphan, turned out to be a real unwired extraction).
+
+---
+
+## Wireshark Parity Status
+
+### ✅ Closed in `packet_enhancements.py` (7 gaps)
+TCP options, RTT, dup ACK, fast retransmit, OOO, zero-window, ICMPv6/NDP, DNS wire-format, TCP stream reassembly, IP fragment reassembly, checksum validation
+
+### ✅ Closed in `wireshark_parity.py` (57 gaps)
+All listed under "What Was Implemented Previous Session" above.
+
+### 🚧 Still Open
+1. **Display filter grammar** — `ip.src == x`, `tcp.flags.syn == 1` expression language (HIGH)
+2. **GeoIP enrichment** — IP → country/org lookup (needs MaxMind DB or similar)
+3. **PCAPng support** — format detected but blocks not parsed natively (HIGH)
+4. **LLDP full TLV decode** — identified but not all TLVs walked (EXOS-specific HIGH)
+5. **802.1X state machine** — EAPoL decoder exists but no auth state tracking (EXOS-specific HIGH)
+6. **Coloring rule editor** — ours are hardcoded CSS, no user-defined rules
+
+---
+
+## Known Bugs
+
+### 1. DHCP Option 6 Silent Failure (ZTP+) — ACTIVE
+- DHCP server omits Option 6 (DNS server) → VLAN creation silently fails in ZTP+
+- Fix: add explicit validation in DHCP parser; raise `ValueError` with descriptive message
+- File: DHCP parser is in compiled engine; add runtime check in `_patched_parse_one()`
+
+### 2. TCP Flag Bit Values (FIXED — June 2026 session)
+- `_TCP_FLAG_BITS` had bits shifted by 1 (SYN was 0x004 not 0x002 etc.)
+- Fixed in `wireshark_parity.py`: FIN=0x001, SYN=0x002, RST=0x004, PSH=0x008, ACK=0x010
+
+### 3. `parsers/` Module Stubs Not Wired
+- `parsers/__init__.py` and `engine/__init__.py` exist but not connected to engine
+- Next step: implement `ParserRegistry`, `BaseParser`, L2/L3/L4 parsers
+
+### 4. Flow Diagram Mount Point — STILL BLOCKING (unresolved from June session)
+- New flow diagram panel inserts *above* the engine's original panel rather than replacing it
+- Compiled engine's runtime DOM structure not visible in source — needs DevTools inspection of a running report to get the exact container `id`/`class` so `FR_MOUNT_SELECTOR` can be set precisely
+- Deliverables ready and waiting: `flow-diagram.css`, `flow-diagram.js`, `INTEGRATION.md` (already wired per Migration Status above, but the mount-point precision issue is separate from wiring)
+
+---
+
+## Running Locally
+
+**Requires Python 3.14** (compiled `.pyc` files are CPython 3.14):
+```bash
+git clone https://github.com/hramaiah_extr/Network-Packet-Analyser.git
+cd Network-Packet-Analyser
+git checkout update/claude-context-june2026
+pip3.14 install paramiko scp numpy
+python3.14 AI_PCAP_Analyser.py --port 8080
+# Open http://localhost:8080
+# Upload a PCAP via Option 2 on the home page
+```
+
+Verify modules load correctly:
+```bash
+python3.14 -c "
+import wireshark_parity as wp
+import protocol_extensions as pe
+print('Both modules OK')
+print('wp:', [f for f in dir(wp) if not f.startswith('_')][:4])
+"
+```
+
+---
+
+## Directory Structure
+
+```
+Network-Packet-Analyser/
+├── AI_PCAP_Analyser.py         ← Entry point + all monkey-patches (sections 1-7)
+├── packet_enhancements.py      ← Wireshark enrichment (7 features)
+├── protocol_extensions.py      ← 19 additional protocol decoders
+├── wireshark_parity.py         ← 57 Wireshark gaps backend + UI
+├── snmp_trap_analyzer.py       ← SNMP trap analysis
+├── requirements.txt            ← paramiko, scp, numpy, sentence-transformers
+├── .claude-context             ← This file (keep updated)
+├── CLAUDE.md                   ← Claude Code project instructions
+├── copilot-instructions.md     ← GitHub Copilot project instructions
+├── frontend/
+│   └── components/             ← 13 files, ~190KB — 11 wired, 2 not yet extracted (see Migration Status section)
+│       ├── switch-ui.css / .js         ← WIRED (section 6c-2)
+│       ├── flow-diagram.css / .js      ← WIRED (section 6h)
+│       ├── wireshark-parity.css / .js  ← WIRED (wireshark_parity.py)
+│       ├── ui-cleanup.css / .js        ← WIRED (section 6h)
+│       ├── theme.css                   ← WIRED (section 6k)
+│       ├── polish.css                  ← WIRED (section 6l)
+│       ├── v2-dashboard.css            ← WIRED (section 6m)
+│       ├── v2-charts.js                ← WIRED (section 6m)
+│       ├── viz-charts.js               ← WIRED (section 6j)
+│       └── flow-canvas-light.js        ← UN-WIRED 2026-07-01 (deprecated; replaced by flow-diagram.js #fr-root) — do NOT re-wire
+├── __pycache__/                ← Compiled .pyc engine (not editable)
+│   ├── AI_PCAP_final_ma12.cpython-314.pyc
+│   └── AI_PCAP_improvements.cpython-314.pyc
+├── agents/                     ← Agent behaviour specs
+├── parsers/                    ← Parser module stub (not wired)
+├── engine/                     ← Engine module stub (not wired)
+├── captures/                   ← Runtime PCAPs
+├── sample_pcaps/               ← Test PCAPs
+├── tests/                      ← pytest tests (sparse)
+└── docs/
+```
+
+### frontend/ serving contract
+
+Static assets are served by the `/frontend/*` route in `_do_GET_v2` (AI_PCAP_Analyser.py).
+
+- `_load_asset(rel_path)` — reads from `./frontend/`, returns `''` on any error. Defined in both `AI_PCAP_Analyser.py` and `wireshark_parity.py` (duplicate to avoid circular import).
+- Path-traversal guard: any path containing `..` returns HTTP 400.
+- `Content-Type` set from extension: `.css` → `text/css`, `.js` → `application/javascript`.
+- `Cache-Control: public, max-age=300` (5 min) to reduce repeated transfers.
+
+### window._wsData contract (wireshark-parity.js)
+
+`wireshark_parity.py` / `_build_wireshark_js()` injects:
+```html
+<script>window._wsData = { "conv":{...}, "ep":[...], "pld":[...], "rtt":{...},
+  "dhcp":[...], "total": N, "hierHtml": "...", "convTabs": "...",
+  "convPanels": "...", "epHtml": "...", "pldHtml": "...",
+  "rttHtml": "...", "dhcpHtml": "...", "dhcpCount": N };</script>
+<script src="/frontend/components/wireshark-parity.js" defer></script>
+```
+The static JS file reads from `window._wsData` at init time.
+
+### window.V2 contract (v2-charts.js) — added this session
+
+`_build_v2_html()` in `AI_PCAP_Analyser.py` (section 6m) injects:
+```html
+<script>var V2={dist, distTotal, nb, binw, dur, protos, colors, series, totals, pktbins, net};</script>
+<script src="/frontend/components/v2-charts.js" defer></script>
+```
+Same pattern as `_wsData`: inline non-deferred script sets the per-request data global first, deferred external script reads it once the DOM has loaded.
+
+---
+
+## Code Conventions
+
+| Rule | Detail |
+|---|---|
+| Functions | `snake_case` |
+| Classes | `PascalCase` |
+| All new code | Must import cleanly without compiled engine (for testability) |
+| Packet layers | `{'title': str, 'color': hex, 'fields': [{'n':str, 'v':str, 'note':str}]}` |
+| Monkey-patches | Always store `_orig_*` reference before wrapping |
+| Error handling | `try/except Exception: pass` in per-packet enrichments (never crash the pipeline) |
+| Tests | pytest; synthetic PCAP fixtures via `struct.pack` |
+
+---
+
+## Branch / PR Status
+
+| Branch | Status |
+|---|---|
+| `main` | Protected — cannot push directly |
+| `update/claude-context-june2026` | Active — contains all June/July 2026 work |
+
+**Open PR**: https://github.com/hramaiah_extr/Network-Packet-Analyser/compare/update/claude-context-june2026
+(Must be opened manually by repo owner — PR creation hits permissions boundary with MCP tool)
+
+**Commits (June session)**:
+- `04e9baac` — feat: wireshark_parity.py initial commit
+- `161250c8` — fix: correct TCP flag bit values (RFC 793)
+- `57bf8da6` — feat: wire protocol_extensions + wireshark_parity into launcher
+
+**Commits (July session)**:
+- `4c14dd08` — refactor: wire 8 staged frontend components to /frontend/components/ instead of inline duplicates
+
+---
+
+## Pending Work (Prioritised)
+
+### HIGH — Next sprint
+1. **Open the PR** — merge `update/claude-context-june2026` → `main` (manual, Hema Priya)
+2. ~~Wire the 7 staged-but-unwired frontend components~~ — **DONE this session** (commit `4c14dd08`). 8 components wired (theme, polish, ui-cleanup ×2, v2-dashboard, v2-charts, viz-charts, flow-canvas-light).
+3. **Resolve flow diagram mount selector** — needs DevTools inspection of a running report to get the exact container `id`/`class` for `FR_MOUNT_SELECTOR`
+4. **Display filter grammar** — implement `ip.src == x`, `tcp.port == 80` expression parser
+5. **PCAPng parser** — parse Section Header Block, Interface Description Block, Enhanced Packet Block
+6. **LLDP full TLV walk** — decode all LLDP TLVs
+7. **Fix DHCP Option 6 bug** — add validation in DHCP parser section of `_patched_parse_one()`
+8. **Wire `parsers/` module** — implement `ParserRegistry`, `BaseParser`, dispatch from `_patched_parse_one()`
+
+### MEDIUM
+9. **Extract the 4 remaining inline UI blocks** — `multi_switch_ui_html()`, `ollama_cluster_ui_html()`, `_TIMESTAMP_FIX_JS`, `_TREE_ENHANCE_HTML` → new files in `frontend/components/`, then wire (only remaining frontend/backend separation work, ~18KB)
+11. **GeoIP enrichment** — MaxMind GeoLite2 or ip-api.com lookup
+12. **Git LFS** — add `captures/` and `sample_pcaps/` to LFS config
+13. **802.1X state machine** — EAPoL auth state tracking
+14. **Expand test coverage** — `tests/` has very sparse coverage
+
+### LOW
+15. **`parsers/` L2/L3/L4/app parsers** — full implementation following `agents/parser-agent.md`
+16. **Multi-switch timestamp drift** — NTP-based offset correction
+
+---
+
+## Claude Code Handoff Notes
+
+### How to start a Claude Code session on this project
+
+1. **Install Claude Code** (if not already):
+   ```bash
+   npm install -g @anthropic/claude-code
+   ```
+
+2. **Clone + checkout the branch**:
+   ```bash
+   git clone https://github.com/hramaiah_extr/Network-Packet-Analyser.git
+   cd Network-Packet-Analyser
+   git checkout update/claude-context-june2026
+   ```
+
+3. **Launch Claude Code from the repo root**:
+   ```bash
+   claude
+   ```
+
+4. **First message in Claude Code** — paste this exactly:
+   ```
+   Read .claude-context carefully. I'm continuing work on the Network-Packet-Analyser project.
+   The branch is update/claude-context-june2026. Python 3.14 is required (compiled .pyc engine).
+   Key constraint: all new features must go through monkey-patching in AI_PCAP_Analyser.py
+   or as separate importable modules (like wireshark_parity.py and protocol_extensions.py).
+   Never modify the compiled .pyc files directly.
+   Today I want to work on: [your task from Pending Work above].
+   ```
+
+### What Claude Code can do that Claude Chat cannot
+- Read ALL files in the repo at once (no need to paste code)
+- Run `python3.14` tests directly and see output
+- Edit files with `str_replace` (precise, no hallucination of file content)
+- Run the server and check it starts correctly
+- Commit and push directly via `git` commands
+
+### Context that does NOT transfer automatically
+Claude Code has no memory of the Chat session. The `.claude-context` file IS the memory bridge.
+These facts are critical and NOT obvious from the code:
+- TCP flag bug was found and fixed: `_TCP_FLAG_BITS` SYN=0x002, ACK=0x010, RST=0x004 (NOT 0x004/0x020/0x008)
+- `AI_PCAP_Analyser.py` section 6b-3 is where `protocol_extensions` is imported
+- `AI_PCAP_Analyser.py` section 6n is where `wireshark_parity` is imported (just before `if __name__ == '__main__'`)
+- The `_patched_parse_one()` function in the launcher is the dispatch point for all per-packet decoders
+- `make_html()` is wrapped 8+ times in a chain (each section adds a wrapper); `wireshark_parity` wraps it last via `apply_all_patches(base)`
+- `protocol_extensions` dispatch only runs on unrecognised frames (ET-0x..., unknown ip_proto, unclassified ports)
+- Both modules have graceful ImportError fallback — the launcher starts even without them
+- **11 of the 13 files in `frontend/components/` are wired as of this session** (`multi_switch_ui_html()`, `ollama_cluster_ui_html()`, `_TIMESTAMP_FIX_JS`, `_TREE_ENHANCE_HTML` are the only pieces still inline with no frontend/ counterpart). Don't assume a file's presence in `frontend/components/` alone means it's live — always check whether `AI_PCAP_Analyser.py` actually `<link>`/`<script src>`s it (see Migration Status section)
+
+### Useful shell commands for Claude Code sessions
+```bash
+# Verify modules load correctly
+python3.14 -c "import wireshark_parity; import protocol_extensions; print('OK')"
+
+# Run the server (test it starts)
+python3.14 AI_PCAP_Analyser.py --port 8080 &
+
+# Run tests (once tests/ is populated)
+python3.14 -m pytest tests/ -v
+
+# Check git status
+git log --oneline -5
+git status
+
+# Count sections in launcher
+grep -n '^# ──' AI_PCAP_Analyser.py | head -20
+
+# Check which frontend/ files are actually wired vs. just staged
+grep -n 'frontend/components' AI_PCAP_Analyser.py wireshark_parity.py
+```

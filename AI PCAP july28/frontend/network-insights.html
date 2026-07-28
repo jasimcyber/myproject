@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Network Insights · AI PCAP Analyser</title>
+  <!-- React 18 + ReactDOM (UMD, no build step required) -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <!-- Babel standalone — transforms JSX/modern JS in-browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js" crossorigin></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0b1220; font-family: Inter, system-ui, sans-serif; }
+    #ni-root { min-height: 100vh; }
+    #ni-loading {
+      display: flex; align-items: center; justify-content: center;
+      height: 100vh; flex-direction: column; gap: 12px;
+      color: #64748b; font-size: 13px; font-family: 'IBM Plex Mono', monospace;
+    }
+    .ni-spinner-boot {
+      width: 32px; height: 32px; border: 2px solid #1e293b;
+      border-top-color: #6366f1; border-radius: 50%;
+      animation: spin-boot 0.7s linear infinite;
+    }
+    @keyframes spin-boot { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="ni-root">
+    <div id="ni-loading">
+      <div class="ni-spinner-boot"></div>
+      <span>Loading Network Insights…</span>
+    </div>
+  </div>
+
+  <script>
+    // Fetch the JSX source, strip ES-module syntax (export default / import),
+    // inject React globals so hooks work without an explicit import, then
+    // compile with Babel and mount the component.
+    (function bootstrap() {
+      // Expose React hooks as globals so the JSX doesn't need explicit imports
+      const { useState, useEffect, useRef, useMemo, useCallback,
+              createContext, useContext, useReducer, useId } = React;
+      Object.assign(window, {
+        useState, useEffect, useRef, useMemo, useCallback,
+        createContext, useContext, useReducer, useId,
+      });
+
+      fetch('/frontend/components/network-insights-fables.jsx?v=' + Date.now())
+        .then(function(r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.text();
+        })
+        .then(function(src) {
+          // 1. Remove any "import … from 'react'" lines (React is global)
+          src = src.replace(/^import\s+\{[^}]+\}\s+from\s+['"]react['"];?\s*\n?/gm, '');
+          // 2. Remove "export default" so the function lands in scope
+          src = src.replace(/^export\s+default\s+/m, '');
+
+          // 3. Compile JSX → ES5 via Babel standalone
+          var compiled;
+          try {
+            compiled = Babel.transform(src, {
+              presets: ['react'],
+              plugins: [],
+            }).code;
+          } catch (err) {
+            document.getElementById('ni-loading').innerHTML =
+              '<div style="color:#f87171;font-size:13px;max-width:600px;padding:20px;">' +
+              '<strong>Babel compile error:</strong><br><pre style="margin-top:8px;white-space:pre-wrap;">' +
+              err.message + '</pre></div>';
+            return;
+          }
+
+          // 4. Evaluate compiled code; React hooks are already in window scope
+          try {
+            // eslint-disable-next-line no-eval
+            eval(compiled);
+          } catch (err) {
+            document.getElementById('ni-loading').innerHTML =
+              '<div style="color:#f87171;font-size:13px;max-width:600px;padding:20px;">' +
+              '<strong>Runtime error:</strong><br><pre style="margin-top:8px;white-space:pre-wrap;">' +
+              err.message + '</pre></div>';
+            return;
+          }
+
+          // 5. Mount — component name is NetworkInsights
+          // eslint-disable-next-line no-undef
+          var Component = window.NetworkInsights || NetworkInsights;
+          if (typeof Component !== 'function') {
+            document.getElementById('ni-loading').innerHTML =
+              '<div style="color:#f87171;font-size:13px;padding:20px;">' +
+              'NetworkInsights component not found after evaluation.</div>';
+            return;
+          }
+
+          document.getElementById('ni-loading').style.display = 'none';
+          var container = document.getElementById('ni-root');
+          ReactDOM.createRoot(container).render(
+            React.createElement(Component, null)
+          );
+        })
+        .catch(function(err) {
+          document.getElementById('ni-loading').innerHTML =
+            '<div style="color:#f87171;font-size:13px;padding:20px;">' +
+            '<strong>Failed to load component:</strong> ' + err.message + '</div>';
+        });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,905 @@
+/* =========================================================================
+   AI Protocol Analyst — side panel styles (Stage 1D redesign)
+   All selectors scoped under #ai-analyst. Every color derives from tokens.
+   ========================================================================= */
+
+#ai-analyst {
+  /* ---- Color tokens ---------------------------------------------------- */
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --on-accent: #ffffff;
+  --surface-2: #f6f7fb;
+  --border: #d8dce6;
+  --border-strong: #c4cad8;
+  --text: #1b2130;
+  --text-muted: #5b6273;      /* ≥4.5:1 on --bg and --surface */
+
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: #e7e5fb;
+  --accent-text: #4338ca;
+
+  --danger: #c81e1e;          /* ≥4.5:1 on --danger-soft */
+  --danger-soft: #fdecec;
+  --danger-border: #f3bcbc;
+
+  --ok: #16a34a;
+
+  /* Per-protocol chip pairs (pastel bg + darker text + border) */
+  --chip-ARP-bg:  #fdf0d5;  --chip-ARP-text:  #855810;  --chip-ARP-border:  #f0d9a3;
+  --chip-DHCP-bg: #e4f6e8;  --chip-DHCP-text: #1c6f37;  --chip-DHCP-border: #bfe7c9;
+  --chip-TCP-bg:  #e7e5fb;  --chip-TCP-text:  #4338ca;  --chip-TCP-border:  #cdc9f5;
+  --chip-SSH-bg:  #e2effb;  --chip-SSH-text:  #1a6199;  --chip-SSH-border:  #bcd9f2;
+  --chip-LLDP-bg: #efe6fb;  --chip-LLDP-text: #6a2db3;  --chip-LLDP-border: #d8c4f2;
+  --chip-DNS-bg:  #fbf6d8;  --chip-DNS-text:  #736100;  --chip-DNS-border:  #efe4a8;
+  --chip-OSPF-bg: #e2f2fb;  --chip-OSPF-text: #196080;  --chip-OSPF-border: #bde1f0;
+
+  /* ---- Shape / type tokens -------------------------------------------- */
+  --radius-card: 12px;
+  --radius-btn: 10px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(27, 33, 48, .06), 0 1px 3px rgba(27, 33, 48, .05);
+
+  --font-ui: -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* ---- Panel frame ----------------------------------------------------- */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 360px;
+  max-width: 680px;
+  height: 100%;
+  max-height: 100vh;
+  flex: 1 1 auto;   /* fill a flex parent (e.g. the app's #sb sidebar) */
+  min-height: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+#ai-analyst *,
+#ai-analyst *::before,
+#ai-analyst *::after { box-sizing: border-box; }
+
+/* =========================================================================
+   Header
+   ========================================================================= */
+#ai-analyst .analyst-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+#ai-analyst .analyst-heading { flex: 1 1 auto; min-width: 0; }
+
+#ai-analyst .analyst-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+#ai-analyst .analyst-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  min-width: 0;
+}
+#ai-analyst .analyst-sub-model {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#ai-analyst .analyst-sub-via { white-space: nowrap; }
+
+#ai-analyst .analyst-status-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--ok);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, .15);
+}
+
+#ai-analyst .analyst-icon-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+#ai-analyst .analyst-icon-btn:hover { border-color: var(--border-strong); color: var(--text); }
+
+/* =========================================================================
+   Config (two rows)
+   ========================================================================= */
+#ai-analyst .analyst-config {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+#ai-analyst .config-row { display: flex; gap: 8px; }
+#ai-analyst .config-row + .config-row { margin-top: 8px; }
+
+#ai-analyst .analyst-select,
+#ai-analyst .analyst-input {
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+#ai-analyst .config-row .analyst-select { flex: 0 0 40%; color: var(--accent-text); cursor: pointer; }
+#ai-analyst .config-row .analyst-input--model { flex: 1 1 auto; }
+#ai-analyst .config-row .analyst-input--key { flex: 1 1 auto; }
+#ai-analyst .analyst-input::placeholder { color: var(--text-muted); }
+
+#ai-analyst .analyst-apply {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 16px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#ai-analyst .analyst-apply:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+#ai-analyst .analyst-apply:disabled { opacity: .8; cursor: default; }
+
+/* =========================================================================
+   Tab bar (underline-only)
+   ========================================================================= */
+#ai-analyst .analyst-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 6px 10px 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+#ai-analyst .analyst-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  position: relative;
+  padding: 8px 6px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+#ai-analyst .analyst-tab[aria-selected="true"] { color: var(--accent-text); }
+#ai-analyst .analyst-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 6px; right: 6px; bottom: 0;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+/* =========================================================================
+   Context strip
+   ========================================================================= */
+#ai-analyst .analyst-context {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+#ai-analyst .ctx-file {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  color: var(--text);
+}
+#ai-analyst .ctx-sep { color: var(--border-strong); }
+#ai-analyst .ctx-ip { color: var(--accent-text); flex: 0 0 auto; }
+#ai-analyst .ctx-turns { margin-left: auto; flex: 0 0 auto; padding-left: 8px; }
+
+/* =========================================================================
+   Panes
+   ========================================================================= */
+#ai-analyst .analyst-panes {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 14px;
+}
+#ai-analyst .analyst-pane { display: flex; flex-direction: column; gap: 12px; }
+#ai-analyst .analyst-pane[hidden] { display: none; }
+
+#ai-analyst .analyst-label {
+  margin: 2px 0 0;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-muted);
+}
+#ai-analyst .analyst-label--accent { color: var(--accent-text); }
+
+#ai-analyst .analyst-card {
+  padding: 14px 15px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  font-size: 13px;
+  color: var(--text);
+}
+#ai-analyst .analyst-card p { margin: 0; }
+#ai-analyst .analyst-card p + p { margin-top: 10px; }
+
+#ai-analyst .analyst-footnote { margin: 4px 0 0; font-size: 11px; color: var(--text-muted); }
+
+/* =========================================================================
+   Chat pane
+   ========================================================================= */
+#ai-analyst .chat-scroll { display: flex; flex-direction: column; gap: 10px; }
+
+/* Anomaly banner (replaces the old findings pill) */
+#ai-analyst .anomaly-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-card);
+  background: var(--danger-soft);
+  color: var(--danger);
+  text-align: left;
+  cursor: pointer;
+}
+#ai-analyst .anomaly-banner:hover { border-color: var(--danger); }
+#ai-analyst .anomaly-title {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+#ai-analyst .anomaly-cta { font-size: 12.5px; font-weight: 600; }
+
+/* Quick-check + PCAP buttons */
+#ai-analyst .test-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#ai-analyst .test-btn,
+#ai-analyst .pcap-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+#ai-analyst .pcap-btn { justify-content: center; text-align: center; }
+#ai-analyst .test-btn:hover,
+#ai-analyst .pcap-btn:hover { border-color: var(--border-strong); }
+
+/* Try Asking suggestion cards */
+#ai-analyst .try-asking { display: flex; flex-direction: column; gap: 8px; }
+#ai-analyst .suggest-card {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+#ai-analyst .suggest-card:hover { border-color: var(--border-strong); }
+
+/* Chat message bubbles */
+#ai-analyst .msg {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  font-size: 12.5px;
+  max-height: 320px;          /* long replies scroll inside the bubble */
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+#ai-analyst .msg[data-role="user"] {
+  background: var(--accent-soft);
+  border-color: var(--accent-soft);
+  color: var(--accent-text);
+}
+#ai-analyst .msg.mcp-output {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  background: var(--surface-2);
+  word-break: normal;
+  overflow-x: auto;
+  max-height: 480px;
+  white-space: normal;
+  line-height: 1.55;
+}
+#ai-analyst .mcp-output strong { color: var(--accent-text); font-weight: 700; }
+#ai-analyst .mcp-output .mcp-heading {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 4px 0 2px;
+}
+#ai-analyst .mcp-inline-code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: rgba(79, 70, 229, .08);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+#ai-analyst .mcp-bullet { color: var(--accent); font-weight: 700; margin-right: 2px; }
+#ai-analyst .mcp-table-pre {
+  margin: 6px 0;
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  white-space: pre;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  line-height: 1.5;
+  tab-size: 4;
+}
+/* Parsed switch output rendered as a real data table. Every rule is scoped
+   under #ai-analyst with !important so it beats the dashboard-wide dark-theme
+   `thead th`/`td`/`tbody tr` rules in polish.css that would otherwise leak in
+   (white borders + dark header on this light panel). */
+#ai-analyst .mcp-table-wrap {
+  margin: 6px 0;
+  overflow-x: auto;               /* wide tables scroll, page never does */
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+#ai-analyst .mcp-data-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--surface) !important;
+}
+#ai-analyst .mcp-data-table thead th {
+  position: static !important;    /* cancel polish.css sticky/blur header */
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  text-align: left;
+  font-weight: 650;
+  white-space: nowrap;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 11.5px !important;
+  color: var(--text) !important;
+  background: var(--surface-2) !important;
+  padding: 7px 10px !important;
+  border-bottom: 1px solid var(--border-strong) !important;
+}
+#ai-analyst .mcp-data-table td {
+  padding: 6px 10px !important;
+  font-size: 12px !important;
+  color: var(--text) !important;
+  background: transparent !important;
+  border-bottom: 1px solid var(--border) !important;
+  white-space: nowrap;
+  vertical-align: top;
+}
+#ai-analyst .mcp-data-table tbody tr:nth-child(even) td {
+  background: var(--surface-2) !important;
+}
+#ai-analyst .mcp-data-table tbody tr:hover td {
+  background: var(--accent-soft) !important;
+}
+#ai-analyst .mcp-data-table tbody tr:last-child td { border-bottom: none !important; }
+
+/* JSON output rendered as a collapsible, syntax-highlighted tree. Native
+   <details>/<summary> drive expand/collapse (no JS). Scoped + !important where
+   needed so nothing leaks from dashboard-wide styles. */
+#ai-analyst .j-tree {
+  margin: 6px 0;
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  color: var(--text);
+}
+#ai-analyst .j-node { margin: 0; }
+#ai-analyst .j-node > summary {
+  cursor: pointer;
+  list-style: none;
+  white-space: nowrap;
+  border-radius: 4px;
+  padding: 1px 3px;
+}
+#ai-analyst .j-node > summary::-webkit-details-marker { display: none; }
+#ai-analyst .j-node > summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 1em;
+  color: var(--text-muted);
+  transition: transform .12s ease;
+}
+#ai-analyst .j-node[open] > summary::before { transform: rotate(90deg); }
+#ai-analyst .j-node > summary:hover { background: var(--accent-soft); }
+#ai-analyst .j-body {
+  padding-left: 15px;
+  border-left: 1px solid var(--border);
+  margin-left: 4px;
+}
+#ai-analyst .j-row { white-space: nowrap; padding-left: 1em; }
+#ai-analyst .j-key  { color: var(--accent-text); }
+#ai-analyst .j-str  { color: #0a7d4f; }
+#ai-analyst .j-num  { color: #1a6199; }
+#ai-analyst .j-bool { color: #9a3fb0; font-weight: 600; }
+#ai-analyst .j-null { color: var(--text-muted); font-style: italic; }
+#ai-analyst .j-punc { color: var(--text-muted); }
+#ai-analyst .j-count {
+  color: var(--text-muted);
+  font-size: 10.5px;
+  padding: 0 4px;
+}
+#ai-analyst .j-idx {
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border-radius: 3px;
+  padding: 0 5px;
+  margin-right: 2px;
+  font-size: 11px;
+}
+#ai-analyst .j-preview { color: var(--text-muted); }
+#ai-analyst .j-preview .j-key { color: var(--accent-text); }
+#ai-analyst .j-sep { color: var(--border-strong); }
+
+#ai-analyst .msg.mcp-input { font-family: var(--font-mono); font-size: 12px; }
+#ai-analyst .msg.msg-error {
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
+  color: var(--danger);
+}
+#ai-analyst .msg.msg-thinking { max-height: none; overflow: visible; }
+
+/* =========================================================================
+   RFC / EXOS pane
+   ========================================================================= */
+#ai-analyst .rfc-mode { width: 100%; height: 36px; flex: none; }
+
+#ai-analyst .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+#ai-analyst .proto-chip {
+  padding: 5px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#ai-analyst .proto-chip[data-proto="ARP"]  { background: var(--chip-ARP-bg);  color: var(--chip-ARP-text);  border-color: var(--chip-ARP-border); }
+#ai-analyst .proto-chip[data-proto="DHCP"] { background: var(--chip-DHCP-bg); color: var(--chip-DHCP-text); border-color: var(--chip-DHCP-border); }
+#ai-analyst .proto-chip[data-proto="TCP"]  { background: var(--chip-TCP-bg);  color: var(--chip-TCP-text);  border-color: var(--chip-TCP-border); }
+#ai-analyst .proto-chip[data-proto="SSH"]  { background: var(--chip-SSH-bg);  color: var(--chip-SSH-text);  border-color: var(--chip-SSH-border); }
+#ai-analyst .proto-chip[data-proto="LLDP"] { background: var(--chip-LLDP-bg); color: var(--chip-LLDP-text); border-color: var(--chip-LLDP-border); }
+#ai-analyst .proto-chip[data-proto="DNS"]  { background: var(--chip-DNS-bg);  color: var(--chip-DNS-text);  border-color: var(--chip-DNS-border); }
+#ai-analyst .proto-chip[data-proto="OSPF"] { background: var(--chip-OSPF-bg); color: var(--chip-OSPF-text); border-color: var(--chip-OSPF-border); }
+#ai-analyst .proto-chip.selected { box-shadow: 0 0 0 2px var(--accent); font-weight: 700; }
+/* Packet count on capture-derived RFC chips. Chips outside the seven colour-mapped
+   protocols above fall through to the neutral .proto-chip base, which is intended. */
+#ai-analyst .rfc-chip-ct {
+  font-size: .85em; font-weight: 600; opacity: .65; margin-left: 1px;
+}
+
+#ai-analyst .rfc-lookup { display: flex; gap: 8px; }
+#ai-analyst .rfc-lookup .analyst-input { flex: 1 1 auto; height: 36px; }
+
+#ai-analyst .accent-strong { color: var(--accent-text); font-weight: 700; }
+
+/* =========================================================================
+   MCP pane
+   ========================================================================= */
+#ai-analyst .mcp-iprow { display: flex; gap: 8px; }
+#ai-analyst .mcp-iprow .analyst-input { flex: 1 1 auto; height: 36px; }
+#ai-analyst .mcp-set {
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#ai-analyst .mcp-set:disabled { background: var(--surface-2); color: var(--text-muted); cursor: not-allowed; opacity: .8; }
+
+#ai-analyst .mcp-helper { margin: 0; font-size: 11.5px; color: var(--text-muted); }
+
+#ai-analyst .mcp-quickhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#ai-analyst .mcp-hide {
+  border: 0; background: transparent;
+  color: var(--accent-text);
+  font-family: var(--font-ui); font-size: 11.5px; font-weight: 600; cursor: pointer;
+}
+#ai-analyst .mcp-quick-groups { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+#ai-analyst .mcp-group-label {
+  margin: 4px 0 0;
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--text-muted);
+}
+#ai-analyst .mcp-btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+#ai-analyst .mcp-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text);
+  font-family: var(--font-ui); font-size: 12px; font-weight: 600;
+  cursor: pointer;
+}
+#ai-analyst .mcp-btn:hover { border-color: var(--border-strong); }
+
+#ai-analyst .mcp-quick { min-height: 120px; }
+#ai-analyst #mcp-quick.quick-collapsed .mcp-quick-groups { display: none; }
+
+#ai-analyst .mcp-divider {
+  display: flex; align-items: center; justify-content: center;
+  height: 18px; margin: 2px 0;
+  border-top: 1px solid var(--border);
+  cursor: row-resize;
+}
+#ai-analyst .mcp-divider::before {
+  content: "";
+  width: 40px; height: 4px; margin-top: -2px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+}
+
+#ai-analyst .mcp-results { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+
+/* Detected protocol buttons (dynamic, from capture analysis) */
+#ai-analyst .mcp-detected { margin-top: 4px; }
+#ai-analyst .mcp-group-label--detected {
+  color: var(--accent-text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#ai-analyst .mcp-detected-badge {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--on-accent);
+  background: var(--accent);
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+}
+#ai-analyst .mcp-btn--detected {
+  border-color: rgba(79, 70, 229, .25);
+  background: var(--accent-soft);
+}
+#ai-analyst .mcp-btn--detected:hover { border-color: var(--accent); }
+#ai-analyst .mcp-pkt-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-left: 5px;
+  opacity: .7;
+}
+
+#ai-analyst .code-chip {
+  display: block;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--accent-text);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* =========================================================================
+   Composer
+   ========================================================================= */
+#ai-analyst .analyst-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+#ai-analyst .composer-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 120px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  resize: none;
+}
+#ai-analyst .composer-input::placeholder { color: var(--text-muted); }
+#ai-analyst .composer-input:disabled { background: var(--surface-2); }
+
+#ai-analyst .composer-send,
+#ai-analyst .composer-clear {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+}
+#ai-analyst .composer-send { border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); border-radius: 50%; }
+#ai-analyst .composer-send:hover { background: var(--accent-hover); border-color: var(--accent-hover); border-radius: 50%; }
+#ai-analyst .composer-send:disabled { opacity: .55; cursor: not-allowed; }
+#ai-analyst .composer-clear { border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted); font-size: 15px; line-height: 1; }
+#ai-analyst .composer-clear:hover { border-color: var(--border-strong); color: var(--text); }
+
+/* Turn-limit inline notice */
+#ai-analyst .composer-notice { padding: 6px 14px 0; font-size: 11px; color: var(--text-muted); }
+
+/* =========================================================================
+   Header state classes (host owns real layout; minimal here)
+   ========================================================================= */
+#ai-analyst.wide { max-width: 900px; }
+#ai-analyst.collapsed .analyst-config,
+#ai-analyst.collapsed .analyst-tabs,
+#ai-analyst.collapsed .analyst-context,
+#ai-analyst.collapsed .analyst-panes,
+#ai-analyst.collapsed .analyst-composer,
+#ai-analyst.collapsed .composer-notice { display: none; }
+
+/* Divider drag feedback */
+#ai-analyst.mcp-dragging,
+#ai-analyst.mcp-dragging * { cursor: row-resize !important; user-select: none; }
+
+/* =========================================================================
+   Focus visibility + motion
+   ========================================================================= */
+#ai-analyst :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+#ai-analyst .mcp-divider:focus-visible { outline-offset: -2px; }
+
+#ai-analyst .thinking { display: inline-flex; align-items: center; gap: 4px; }
+#ai-analyst .thinking .dot { width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--text-muted); opacity: .4; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #ai-analyst .analyst-status-dot { animation: analyst-pulse 2s ease-in-out infinite; }
+  @keyframes analyst-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, .35); }
+    50%      { box-shadow: 0 0 0 5px rgba(22, 163, 74, 0); }
+  }
+  #ai-analyst .thinking .dot { animation: analyst-think 1.2s ease-in-out infinite; }
+  #ai-analyst .thinking .dot:nth-child(2) { animation-delay: .18s; }
+  #ai-analyst .thinking .dot:nth-child(3) { animation-delay: .36s; }
+  @keyframes analyst-think {
+    0%, 80%, 100% { opacity: .3; transform: translateY(0); }
+    40%           { opacity: 1;  transform: translateY(-3px); }
+  }
+}
+
+/* =========================================================================
+   Narrow-width behavior
+   ========================================================================= */
+@media (max-width: 400px) {
+  #ai-analyst .test-grid { grid-template-columns: 1fr; }
+  #ai-analyst .config-row .analyst-select { flex-basis: 44%; }
+}
+
+/* =========================================================================
+   Rendered markdown — assistant replies (.msg) and the RFC/EXOS card.
+   Replies arrive as markdown and are rendered by mdToHtml(); without this
+   block they collapse into an unreadable wall of text.
+   ========================================================================= */
+
+/* Rendered HTML supplies its own block spacing, so pre-wrap would add a
+   blank line between every tag. User/MCP bubbles stay pre-wrap. */
+#ai-analyst .msg { white-space: normal; }
+#ai-analyst .msg[data-role="user"],
+#ai-analyst .msg.mcp-input { white-space: pre-wrap; }
+
+#ai-analyst .analyst-card,
+#ai-analyst .msg { line-height: 1.55; }
+
+#ai-analyst .analyst-card > *:first-child,
+#ai-analyst .msg > *:first-child { margin-top: 0; }
+#ai-analyst .analyst-card > *:last-child,
+#ai-analyst .msg > *:last-child { margin-bottom: 0; }
+
+#ai-analyst .analyst-card h4,
+#ai-analyst .msg h4 {
+  margin: 14px 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+#ai-analyst .analyst-card p,
+#ai-analyst .msg p { margin: 0 0 9px; }
+
+#ai-analyst .analyst-card ul,
+#ai-analyst .analyst-card ol,
+#ai-analyst .msg ul,
+#ai-analyst .msg ol {
+  margin: 0 0 9px;
+  padding-left: 20px;
+}
+#ai-analyst .analyst-card li,
+#ai-analyst .msg li { margin: 0 0 4px; }
+#ai-analyst .analyst-card li::marker,
+#ai-analyst .msg li::marker { color: var(--text-muted); }
+
+#ai-analyst .analyst-card strong,
+#ai-analyst .msg strong { font-weight: 650; color: var(--text); }
+
+#ai-analyst .analyst-card code,
+#ai-analyst .msg code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--accent-soft) !important;
+  color: var(--accent-text) !important;
+  border: none !important;      /* override polish.css dark-theme .msg code leak */
+  word-break: break-word;
+}
+
+/* The panel is light-themed, but the dashboard-wide polish.css forces
+   `.msg pre { background:#020817 !important }` (a dark-theme style) onto any
+   `.msg pre`, and the panel reuses the `.msg` bubble class. Without the
+   overrides below, code/table blocks render dark-on-dark and vanish
+   (e.g. the MCP `.mcp-table-pre` output). The `#ai-analyst` id gives these
+   rules higher specificity, so `!important` here beats the leaked `!important`. */
+#ai-analyst .analyst-card pre,
+#ai-analyst .msg pre,
+#ai-analyst .mcp-table-pre {
+  margin: 0 0 9px;
+  padding: 10px 12px;
+  border: 1px solid var(--border) !important;
+  border-radius: 6px;
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  overflow-x: auto;          /* wide CLI output scrolls, page never does */
+}
+#ai-analyst .analyst-card pre code,
+#ai-analyst .msg pre code {
+  padding: 0 !important;
+  background: none !important;
+  border: none !important;
+  color: var(--text) !important;
+  white-space: pre;
+}
+
+/* Retrieval citation line, de-emphasised */
+#ai-analyst .analyst-card .md-source,
+#ai-analyst .msg .md-source {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* =========================================================================
+   Standalone host — created by analyst-mount.js on pages with no #sb slot
+   -------------------------------------------------------------------------
+   The classic dashboard puts #sb in its #app grid (grid-column:3) and sizes
+   it there, which is what lets the panel's height:100%/flex:1 resolve. Pages
+   that don't have that grid get this fixed-position host instead, so the
+   panel has a sized parent either way. Scoped to .analyst-standalone so the
+   classic sidebar is never touched.
+   ========================================================================= */
+#sb.analyst-standalone {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 9000;
+  width: 420px;
+  max-width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: -8px 0 28px rgba(15, 20, 32, .22);
+}
+#sb.analyst-standalone.sb-hidden { display: none; }
+
+@media (max-width: 520px) {
+  #sb.analyst-standalone { width: 100vw; }
+}
+
+/* Launcher button, also supplied by analyst-mount.js when the host page has
+   no toolbar of its own to render one into. */
+.analyst-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 9001;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: #fff;
+  font: 600 13px/1 -apple-system, 'Segoe UI', Roboto, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, .38);
+}
+.analyst-fab:hover { background: linear-gradient(135deg, #4338ca, #6d28d9); }
+.analyst-fab.on    { box-shadow: 0 0 0 3px rgba(124, 58, 237, .35); }

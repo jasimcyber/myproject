@@ -1,0 +1,73 @@
+# Phase 1P — persistence backbone.  Brings up Postgres + Redis + MinIO.
+#
+#   1. cp .env.example .env   &&   edit .env (set real passwords)
+#   2. docker compose up -d
+#   3. pip install -r requirements-scale.txt
+#   4. export DATABASE_URL / REDIS_URL (see .env) and run the app — it will use
+#      Postgres + Redis instead of SQLite + in-memory sessions.
+#
+# MinIO is stood up here so the stack is complete, but the app does not use it
+# until Phase 2 (analysis blobs).
+
+# SECURITY: every port below is bound to 127.0.0.1 (loopback) ONLY, so the
+# databases are reachable by an app running ON THIS HOST but are invisible to the
+# public internet / other machines. NEVER change these to "5432:5432" (that binds
+# 0.0.0.0). Once the app itself runs as a container in this same compose file
+# (Phase 5), delete the `ports:` blocks entirely — the app reaches the DBs by
+# service name over the internal network and nothing needs to touch the host.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pcap}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-pcap}
+    ports:
+      - "127.0.0.1:5432:5432"          # loopback only
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pcap}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7
+    # AOF persistence + password auth (Redis has NO auth by default).
+    command: ["redis-server", "--appendonly", "yes",
+              "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    ports:
+      - "127.0.0.1:6379:6379"          # loopback only
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:9000:9000"          # S3 API — loopback only
+      - "127.0.0.1:9001:9001"          # web console — loopback only (tunnel to reach it)
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  miniodata: {}

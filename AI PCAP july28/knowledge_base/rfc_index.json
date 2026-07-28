@@ -1,0 +1,296 @@
+{
+  "_comment_L2": "\u2550\u2550\u2550 Layer 2 \u2014 Data Link \u2550\u2550\u2550",
+  "ETHERNET": {
+    "rfc": "IEEE802.3",
+    "link": "https://standards.ieee.org/standard/802_3.html",
+    "summary": "Ethernet defines Layer 2 framing and MAC-based communication in LANs."
+  },
+  "VLAN": {
+    "rfc": "IEEE802.1Q",
+    "link": "https://standards.ieee.org/standard/802_1Q.html",
+    "summary": "IEEE 802.1Q defines VLAN tagging for virtual LAN segmentation on Ethernet networks."
+  },
+  "QINQ": {
+    "rfc": "IEEE802.1ad",
+    "link": "https://standards.ieee.org/standard/802_1ad.html",
+    "summary": "Q-in-Q allows stacking of VLAN tags for provider bridging."
+  },
+  "STP": {
+    "rfc": "IEEE802.1D",
+    "link": "https://standards.ieee.org/standard/802_1D.html",
+    "summary": "Spanning Tree Protocol prevents Layer 2 loops by creating a loop-free logical topology."
+  },
+  "RSTP": {
+    "rfc": "IEEE802.1W",
+    "link": "https://standards.ieee.org/standard/802_1W.html",
+    "summary": "Rapid Spanning Tree Protocol improves convergence time compared to traditional STP."
+  },
+  "MSTP": {
+    "rfc": "IEEE802.1S",
+    "link": "https://standards.ieee.org/standard/802_1S.html",
+    "summary": "Multiple Spanning Tree Protocol allows multiple spanning tree instances for different VLANs."
+  },
+  "LLDP": {
+    "rfc": "IEEE802.1AB",
+    "link": "https://standards.ieee.org/standard/802_1AB.html",
+    "summary": "LLDP is a link-layer discovery protocol used for advertising identity and capabilities to neighboring devices."
+  },
+  "CDP": {
+    "rfc": "VendorSpecific",
+    "link": "https://en.wikipedia.org/wiki/Cisco_Discovery_Protocol",
+    "summary": "CDP is a Cisco proprietary protocol for device discovery."
+  },
+  "LACP": {
+    "rfc": "IEEE802.1AX",
+    "link": "https://standards.ieee.org/standard/802_1AX.html",
+    "summary": "Link Aggregation Control Protocol bundles multiple physical links into a single logical link."
+  },
+  "MLAG": {
+    "rfc": "VendorSpecific",
+    "link": "https://en.wikipedia.org/wiki/Multi-chassis_link_aggregation",
+    "summary": "MLAG allows link aggregation across multiple switches for redundancy and load balancing."
+  },
+  "EAPOL": {
+    "rfc": "IEEE802.1X",
+    "link": "https://standards.ieee.org/standard/802_1X.html",
+    "summary": "EAPOL carries EAP messages over LAN networks and is used for port-based network access control."
+  },
+  "EAP": {
+    "rfc": "RFC3748",
+    "link": "https://datatracker.ietf.org/doc/html/rfc3748",
+    "summary": "Extensible Authentication Protocol is used for network authentication including 802.1X."
+  },
+  "_comment_L2L3": "\u2550\u2550\u2550 Layer 2/3 \u2014 ARP \u2550\u2550\u2550",
+  "ARP": {
+    "rfc": "RFC826",
+    "link": "https://datatracker.ietf.org/doc/html/rfc826",
+    "summary": "ARP maps IP addresses to MAC addresses within a local network."
+  },
+  "GratuitousARP": {
+    "rfc": "RFC5227",
+    "link": "https://datatracker.ietf.org/doc/html/rfc5227",
+    "summary": "Gratuitous ARP updates or announces IP-to-MAC mapping."
+  },
+  "ProxyARP": {
+    "rfc": "RFC1027",
+    "link": "https://datatracker.ietf.org/doc/html/rfc1027",
+    "summary": "Proxy ARP allows a router to respond on behalf of another host."
+  },
+  "_comment_L3": "\u2550\u2550\u2550 Layer 3 \u2014 Network \u2550\u2550\u2550",
+  "IPv4": {
+    "rfc": "RFC791",
+    "link": "https://datatracker.ietf.org/doc/html/rfc791",
+    "summary": "IPv4 provides addressing and routing for packets across interconnected networks."
+  },
+  "IPv6": {
+    "rfc": "RFC8200",
+    "link": "https://datatracker.ietf.org/doc/html/rfc8200",
+    "summary": "IPv6 provides 128-bit addressing, simplified headers, and improved support for extensions."
+  },
+  "ICMP": {
+    "rfc": "RFC792",
+    "link": "https://datatracker.ietf.org/doc/html/rfc792",
+    "summary": "ICMP is used for network diagnostics such as ping and traceroute."
+  },
+  "ICMPv6": {
+    "rfc": "RFC4443",
+    "link": "https://datatracker.ietf.org/doc/html/rfc4443",
+    "summary": "ICMPv6 handles error reporting and neighbor discovery for IPv6."
+  },
+  "IGMPv1": {
+    "rfc": "RFC1112",
+    "link": "https://datatracker.ietf.org/doc/html/rfc1112",
+    "summary": "IGMPv1 provides basic multicast membership management."
+  },
+  "IGMPv2": {
+    "rfc": "RFC2236",
+    "link": "https://datatracker.ietf.org/doc/html/rfc2236",
+    "summary": "IGMPv2 adds Leave Group messages for faster group departure from multicast groups."
+  },
+  "IGMP": {
+    "rfc": "RFC3376",
+    "link": "https://datatracker.ietf.org/doc/html/rfc3376",
+    "summary": "IGMPv3 manages multicast group memberships with source-specific filtering using Queries, Reports, and Leave messages."
+  },
+  "_comment_L3_routing": "\u2550\u2550\u2550 Layer 3 \u2014 Routing \u2550\u2550\u2550",
+  "OSPF": {
+    "rfc": "RFC2328",
+    "link": "https://datatracker.ietf.org/doc/html/rfc2328",
+    "summary": "OSPF is a link-state routing protocol that computes shortest paths using Dijkstras algorithm."
+  },
+  "OSPFv3": {
+    "rfc": "RFC5340",
+    "link": "https://datatracker.ietf.org/doc/html/rfc5340",
+    "summary": "OSPFv3 supports IPv6 routing and improves security and extensibility."
+  },
+  "RIPv1": {
+    "rfc": "RFC1058",
+    "link": "https://datatracker.ietf.org/doc/html/rfc1058",
+    "summary": "RIPv1 is a classful distance-vector routing protocol."
+  },
+  "RIP": {
+    "rfc": "RFC2453",
+    "link": "https://datatracker.ietf.org/doc/html/rfc2453",
+    "summary": "RIPv2 is a distance-vector routing protocol that supports classless routing and authentication."
+  },
+  "BGP": {
+    "rfc": "RFC4271",
+    "link": "https://datatracker.ietf.org/doc/html/rfc4271",
+    "summary": "Border Gateway Protocol is the primary routing protocol used for inter-domain routing on the Internet."
+  },
+  "BGP_OPEN": {
+    "rfc": "RFC4271",
+    "link": "https://datatracker.ietf.org/doc/html/rfc4271",
+    "summary": "BGP OPEN messages establish peer sessions."
+  },
+  "BGP_UPDATE": {
+    "rfc": "RFC4271",
+    "link": "https://datatracker.ietf.org/doc/html/rfc4271",
+    "summary": "BGP UPDATE messages advertise routing information."
+  },
+  "BGP_KEEPALIVE": {
+    "rfc": "RFC4271",
+    "link": "https://datatracker.ietf.org/doc/html/rfc4271",
+    "summary": "BGP KEEPALIVE maintains session liveliness."
+  },
+  "_comment_L3_multicast": "\u2550\u2550\u2550 Layer 3 \u2014 Multicast Routing \u2550\u2550\u2550",
+  "PIM": {
+    "rfc": "RFC7761",
+    "link": "https://datatracker.ietf.org/doc/html/rfc7761",
+    "summary": "Protocol Independent Multicast Sparse Mode is used for multicast routing where receivers explicitly join groups."
+  },
+  "PIM-DM": {
+    "rfc": "RFC3973",
+    "link": "https://datatracker.ietf.org/doc/html/rfc3973",
+    "summary": "PIM Dense Mode floods multicast traffic initially and prunes branches without receivers."
+  },
+  "_comment_L3_redundancy": "\u2550\u2550\u2550 Layer 3 \u2014 Gateway Redundancy \u2550\u2550\u2550",
+  "VRRPv2": {
+    "rfc": "RFC3768",
+    "link": "https://datatracker.ietf.org/doc/html/rfc3768",
+    "summary": "VRRPv2 provides IPv4 gateway redundancy."
+  },
+  "VRRPv3": {
+    "rfc": "RFC5798",
+    "link": "https://datatracker.ietf.org/doc/html/rfc5798",
+    "summary": "VRRPv3 supports IPv4 and IPv6 gateway redundancy."
+  },
+  "_comment_L3_tunnel": "\u2550\u2550\u2550 Layer 3 \u2014 Tunneling and Encapsulation \u2550\u2550\u2550",
+  "GRE": {
+    "rfc": "RFC2784",
+    "link": "https://datatracker.ietf.org/doc/html/rfc2784",
+    "summary": "GRE encapsulates packets for tunneling across IP networks."
+  },
+  "IPsec-AH": {
+    "rfc": "RFC4302",
+    "link": "https://datatracker.ietf.org/doc/html/rfc4302",
+    "summary": "IPsec AH provides authentication and integrity without encryption."
+  },
+  "IPsec-ESP": {
+    "rfc": "RFC4303",
+    "link": "https://datatracker.ietf.org/doc/html/rfc4303",
+    "summary": "IPsec ESP provides encryption, authentication, and integrity."
+  },
+  "VXLAN": {
+    "rfc": "RFC7348",
+    "link": "https://datatracker.ietf.org/doc/html/rfc7348",
+    "summary": "VXLAN provides Layer 2 overlays over Layer 3 networks."
+  },
+  "MPLS": {
+    "rfc": "RFC3031",
+    "link": "https://datatracker.ietf.org/doc/html/rfc3031",
+    "summary": "MPLS forwards packets using labels instead of IP routing."
+  },
+  "_comment_L4": "\u2550\u2550\u2550 Layer 4 \u2014 Transport \u2550\u2550\u2550",
+  "TCP": {
+    "rfc": "RFC793",
+    "link": "https://datatracker.ietf.org/doc/html/rfc793",
+    "summary": "TCP establishes reliable connections using a three-way handshake: SYN, SYN-ACK, ACK."
+  },
+  "TCP_SYN": {
+    "rfc": "RFC793",
+    "link": "https://datatracker.ietf.org/doc/html/rfc793",
+    "summary": "TCP SYN initiates connection establishment."
+  },
+  "TCP_SYN_ACK": {
+    "rfc": "RFC793",
+    "link": "https://datatracker.ietf.org/doc/html/rfc793",
+    "summary": "TCP SYN-ACK acknowledges connection request."
+  },
+  "TCP_ACK": {
+    "rfc": "RFC793",
+    "link": "https://datatracker.ietf.org/doc/html/rfc793",
+    "summary": "TCP ACK confirms packet reception."
+  },
+  "UDP": {
+    "rfc": "RFC768",
+    "link": "https://datatracker.ietf.org/doc/html/rfc768",
+    "summary": "UDP is a connectionless transport protocol used for fast message delivery without reliability guarantees."
+  },
+  "_comment_L7": "\u2550\u2550\u2550 Layer 7 \u2014 Application \u2550\u2550\u2550",
+  "DHCP": {
+    "rfc": "RFC2131",
+    "link": "https://datatracker.ietf.org/doc/html/rfc2131",
+    "summary": "DHCP dynamically assigns IP addresses using the Discover, Offer, Request, ACK (DORA) process."
+  },
+  "DNS": {
+    "rfc": "RFC1035",
+    "link": "https://datatracker.ietf.org/doc/html/rfc1035",
+    "summary": "DNS resolves domain names to IP addresses using a query-response model."
+  },
+  "HTTP": {
+    "rfc": "RFC2616",
+    "link": "https://datatracker.ietf.org/doc/html/rfc2616",
+    "summary": "HTTP is a stateless request-response protocol used for transferring web resources."
+  },
+  "TLS": {
+    "rfc": "RFC8446",
+    "link": "https://datatracker.ietf.org/doc/html/rfc8446",
+    "summary": "TLS provides encrypted communication using a handshake between client and server."
+  },
+  "NTP": {
+    "rfc": "RFC5905",
+    "link": "https://datatracker.ietf.org/doc/html/rfc5905",
+    "summary": "NTP synchronizes clocks across networks using a hierarchical system of time references."
+  },
+  "RADIUS": {
+    "rfc": "RFC2865",
+    "link": "https://datatracker.ietf.org/doc/html/rfc2865",
+    "summary": "RADIUS provides centralized authentication, authorization, and accounting for network access."
+  },
+  "SNMP": {
+    "rfc": "RFC3411",
+    "link": "https://datatracker.ietf.org/doc/html/rfc3411",
+    "summary": "SNMP provides a framework for network management including monitoring and configuration."
+  },
+  "SSH": {
+    "rfc": "RFC4253",
+    "link": "https://datatracker.ietf.org/doc/html/rfc4253",
+    "summary": "SSH provides secure encrypted communication for remote login and command execution."
+  },
+  "SMTP": {
+    "rfc": "RFC5321",
+    "link": "https://datatracker.ietf.org/doc/html/rfc5321",
+    "summary": "SMTP transfers email messages between mail servers using a request-response model."
+  },
+  "FTP": {
+    "rfc": "RFC959",
+    "link": "https://datatracker.ietf.org/doc/html/rfc959",
+    "summary": "FTP transfers files between hosts using separate control and data connections."
+  },
+  "SIP": {
+    "rfc": "RFC3261",
+    "link": "https://datatracker.ietf.org/doc/html/rfc3261",
+    "summary": "SIP initiates, modifies, and terminates multimedia communication sessions."
+  },
+  "RTP": {
+    "rfc": "RFC3550",
+    "link": "https://datatracker.ietf.org/doc/html/rfc3550",
+    "summary": "RTP provides end-to-end delivery of real-time audio and video data over IP networks."
+  },
+  "MQTT": {
+    "rfc": "RFC9431",
+    "link": "https://datatracker.ietf.org/doc/html/rfc9431",
+    "summary": "MQTT is a lightweight publish-subscribe messaging protocol for constrained devices and IoT."
+  }
+}

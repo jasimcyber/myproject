@@ -1,0 +1,28 @@
+ :root{
+   /* Premium charcoal — NOT pure black, avoids eye strain */
+   --bg:#0F172A;--panel:#1E293B;--card:#1E293B;--border:#334155;
+   /* Accent: cyan data + purple AI */
+   --acc:#06B6D4;--acc2:#2563EB;
+   /* Semantics */
+   --ok:#10B981;--warn:#F59E0B;--err:#EF4444;
+   /* Text */
+   --text:#F8FAFC;--muted:#94A3B8;
+   /* Glow */
+   --glow:0 0 20px rgba(6,182,212,.18);
+   /* Hover surface */
+   --hover:rgba(6,182,212,.07);
+ }
+ body.light{
+   --bg:#F1F5F9;--panel:#FFFFFF;--card:#FFFFFF;--border:#E2E8F0;
+   --acc:#7C3AED;--acc2:#2563EB;
+   --ok:#10B981;--warn:#F59E0B;--err:#EF4444;
+   --text:#111827;--muted:#475569;
+   --glow:0 0 12px rgba(124,58,237,.07);
+   --hover:rgba(37,99,235,.06);
+ }
+ .ch{background:linear-gradient(180deg,#162235 0%,#1E293B 100%) !important;color:#F8FAFC}
+ body.light .ch{background:#FFFFFF !important;color:#111827;border-bottom:1px solid #E5E7EB}
+ body.light #view-flowproto > div:first-child{background:#FFFFFF !important;border-bottom:1px solid #E5E7EB !important}
+ body.light .fp-tab{color:var(--muted)}
+ body.light .fp-tab:hover{color:var(--text)}
+ body.light .fp-tab.on{color:var(--acc);border-bottom-color:var(--acc)}

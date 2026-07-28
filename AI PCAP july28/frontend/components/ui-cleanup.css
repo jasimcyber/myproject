@@ -1,0 +1,155 @@
+ #sbm-explain{display:none !important}
+ #theme-btn{display:none !important}
+ #sbm-exos{display:none !important}
+ body.light .sc-n{filter:brightness(.60) saturate(1.3)}
+ body.light .ip-addr{filter:brightness(.60) saturate(1.3)}
+ body.light .ip-cnt{color:#475569}
+ td[style*="color:#93c5fd"], td[style*="color:#86efac"]{font-weight:600 !important}
+ td[style*="color:#93c5fd"]{color:#bcdcff !important}
+ td[style*="color:#86efac"]{color:#a7f3c8 !important}
+ body.light td[style*="color:#93c5fd"]{color:#1d4ed8 !important}
+ body.light td[style*="color:#86efac"]{color:#15803d !important}
+ body.light .chip{background:#F1F5F9 !important;color:#334155 !important;border-color:#E5E7EB !important}
+ body.light .sb-hdr{background:#FFFFFF !important;border-bottom:1px solid #E5E7EB}
+ body.light .sb-hdr h3{color:#0F172A !important}
+ body.light .sb-mode-bar{background:#F1F5F9 !important}
+ body.light .sb-mode-btn{color:#475569}
+ body.light .sb-mode-btn.on{color:#7C3AED}
+ body.light .mb code{background:#EEF2F7 !important;color:#1D4ED8;border-color:#E5E7EB}
+ .nav-btn{font-size:16px !important;padding-top:9px !important;padding-bottom:9px !important}
+ .brand{display:none !important}
+ /* header brand lives in the sidebar; hide the redundant top-bar logo mark
+    so it isn't shown twice, stacked above the sidebar brand */
+ #hdr .logo{display:none !important}
+ .nav{position:fixed !important;left:0;top:0;bottom:0;width:174px;display:flex !important;
+   flex-direction:column !important;gap:5px;padding:14px 10px !important;margin:0 !important;
+   background:var(--panel);border-right:1px solid var(--border);border-radius:0 !important;
+   z-index:1000;overflow-y:auto;align-items:stretch}
+ .nav-btn{flex:0 0 auto !important;width:100% !important;text-align:left !important;
+   justify-content:flex-start !important;padding:11px 14px !important;font-size:15px !important}
+ body{box-sizing:border-box !important;padding-left:174px !important}
+ body.light #hdr{background:linear-gradient(180deg,#FFFFFF 0%,#F8FAFC 100%) !important;border-bottom:1px solid #E5E7EB}
+ body.light .brand{color:#0F172A !important}
+ body.light .nav-btn:not(#nb-v2){color:#334155 !important}
+ .sb-hdr h3{font-size:16px !important}
+ .sb-mode-btn{font-size:13px !important}
+ .msg{font-size:15px !important;line-height:1.6}
+ .mb,.mb p,.mb li,.mb div{font-size:15px !important}
+ .mb code{font-size:13.5px !important}
+ .msg-doclink{font-size:12.5px !important}
+ .insight-label{font-size:12px !important}
+ .insight-section,.insight-value{font-size:14.5px !important}
+ .sb-size-btn{font-size:13px !important}
+ .inp,#sb textarea,#sb input{font-size:14.5px !important}
+ .qb,.qb-mcp,.sbtn,.action-card,.sugg-item,.dtab{font-size:14px !important}
+ body.light th,body.light #pt th,body.light #dtabs,body.light .ptab-bar,body.light .ws-bar{background:#F1F5F9 !important;color:#0F172A !important;border-color:#E5E7EB !important}
+ body.light .chip,body.light .qb,body.light .qb-mcp,body.light .inp,body.light .inp-row,body.light .think,body.light .mb,body.light .mu,body.light .action-card,body.light .sugg-item,body.light .svc-card,body.light .tl-btn,body.light .exp-btn,body.light .upload-btn,body.light .ptab,body.light .ws-fbtn,body.light .ws-filter,body.light .pcap-tab,body.light .rfc-num-inp,body.light #tl-sel,body.light .pcnt{background:#F4F6FA !important;color:#334155 !important;border-color:#E5E7EB !important}
+ body.light .qb:hover,body.light .qb-mcp:hover,body.light .action-card:hover,body.light .sugg-item:hover,body.light .tl-btn:hover,body.light .exp-btn:hover,body.light .ptab:hover,body.light .ws-fbtn:hover,body.light .wl-hdr:hover,body.light .wf:hover{background:#E9EEF5 !important}
+ body.light .ip-track,body.light .risk-bar-bg{background:#E2E8F0 !important}
+ body.light tr:hover td,body.light #pt tr:hover td{background:#F1F5F9 !important}
+ body.light #pt tr.sel td{background:#E0E7FF !important}
+/* ── Professional packet table — light theme ── */
+ body.light .ws-bar{background:#F1F5F9 !important;border-color:#E5E7EB !important}
+ body.light .ws-bar-label{color:#64748b}
+ body.light .ws-bar-r2-label{color:#64748b}
+ body.light .ws-bar-stat{color:#64748b}
+ body.light .ws-kbd{background:#e2e8f0;border-color:#cbd5e1;color:#475569}
+ body.light .ws-filter{background:#FFFFFF !important;border-color:#E5E7EB !important;color:#0F172A !important}
+ body.light .ws-filter:focus{border-color:#7C3AED !important;box-shadow:0 0 0 2px rgba(124,58,237,.12) !important}
+ body.light .ws-fbtn{background:#FFFFFF;border-color:#E5E7EB;color:#475569}
+ body.light .ws-fbtn:hover{border-color:#7C3AED;color:#7C3AED}
+ body.light .ws-fbtn-clr:hover{border-color:#ef4444;color:#ef4444}
+ body.light .ws-proto-chip{background:color-mix(in srgb, var(--pc) 10%, #fff);color:var(--pc);border-color:color-mix(in srgb, var(--pc) 28%, transparent)}
+ body.light .ws-proto-chip:hover{background:color-mix(in srgb, var(--pc) 16%, #fff)}
+ body.light .ws-proto-chip.on{background:var(--pc);color:#fff;border-color:var(--pc)}
+ body.light .pkt-row{background-color:color-mix(in srgb, var(--pc) 4%, #fff)}
+ body.light .pkt-row:hover{background-color:color-mix(in srgb, var(--pc) 9%, #fff) !important}
+ body.light .pkt-rn{color:#94a3b8}
+ body.light .pkt-ts{color:#64748b}
+ body.light .pkt-ip{color:#1d4ed8 !important;font-weight:600}
+ body.light .pkt-mac{color:#94a3b8 !important;font-weight:400}
+ body.light .pkt-pill{background:color-mix(in srgb, var(--pc) 12%, #fff);color:var(--pc);border-color:color-mix(in srgb, var(--pc) 28%, transparent)}
+ body.light .pkt-len{color:#64748b}
+ body.light .pkt-info{color:#475569}
+ body.light .pkt-ik{color:#0f172a}
+ body.light .pkt-flag{font-weight:700}
+ body.light .pkt-vlan-tag{background:color-mix(in srgb, #7C3AED 10%, #fff);color:#7C3AED}
+ body.light .pkt-vlan-none{color:#cbd5e1}
+ body.light #pt th{background:linear-gradient(180deg,#f8fafc,#eef1f6) !important;color:#64748b !important;border-bottom:1px solid #e5e7eb !important;font-family:var(--sans)}
+ body.light #dpane{background:#F8FAFC !important}
+ body.light .anom-row{background:#FEF2F2 !important;color:#7F1D1D !important}
+ body.light .ok-row{background:#F0FDF4 !important;color:#14532D !important}
+ body.light #cmd-input,body.light .cmd-item{color:#0F172A}
+ body.light ::-webkit-scrollbar-thumb{background:#CBD5E1}
+ body.light .inp,body.light #tl-sel,body.light .rfc-num-inp,body.light .mu,body.light .qb,body.light .action-card,body.light .think{color:#0F172A !important}
+ body.light #dpane{background:#FFFFFF !important}
+ body.light #dtabs{background:#F1F5F9 !important}
+ body.light .dtab{color:#475569}
+ body.light .dtab.on{color:#7C3AED}
+ body.light #dtree .wfn{color:#1e293b !important}
+ body.light #dtree .wfv{color:#0F172A !important}
+ body.light #dtree .wfnote{color:#475569 !important}
+ body.light #dtree .wl-hdr,body.light #dtree .wl-title{filter:brightness(.5) saturate(1.4)}
+ body.light .hex-wrap{color:#334155 !important}
+/* ── Protocol Summary tab — white background ─────────────────── */
+/* Tab bar + tab buttons */
+.ptab-bar,.pcap-tab-bar{
+  background:#f1f5f9 !important;border-bottom:1px solid #e2e8f0 !important}
+.ptab,.pcap-tab{
+  background:#ffffff !important;color:#334155 !important;border-color:#e2e8f0 !important}
+.ptab.active,.ptab.on,.pcap-tab.active,.pcap-tab.on{
+  background:#ffffff !important;color:#7c3aed !important;
+  border-bottom:2px solid #7c3aed !important}
+/* Tab content panels */
+.ptab-pane,.pcap-tab-pane,.tab-pane,
+[id*="proto-tab"],[id*="protocol-tab"],[class*="proto-tab"]{
+  background:#ffffff !important;color:#1e293b !important}
+/* Protocol table */
+#pt,#proto-table,.proto-table{
+  background:#ffffff !important;color:#1e293b !important}
+#pt th,.proto-table th{
+  background:#f1f5f9 !important;color:#0f172a !important;
+  border-bottom:1px solid #e2e8f0 !important}
+#pt td,.proto-table td{
+  background:#ffffff !important;color:#1e293b !important;
+  border-bottom:1px solid #f1f5f9 !important}
+#pt tr:hover td,.proto-table tr:hover td{background:#f8fafc !important}
+/* Percentage counter pills */
+.pcnt{
+  background:#f1f5f9 !important;color:#334155 !important;
+  border:1px solid #e2e8f0 !important}
+/* Bar tracks inside protocol rows */
+.bar-track{background:#e2e8f0 !important}
+/* ── overflow guards: keep long IPv6/MAC strings inside their cards ───── */
+.anom-row{min-width:0}
+.anom-row strong{overflow-wrap:anywhere;word-break:break-word;min-width:0;line-height:1.35}
+.anom-row>div,.anom-row span{min-width:0}
+.anom-row div[style*="color:var(--txt-muted"],.anom-row div[style*="font-size:11px"]{overflow-wrap:anywhere}
+.ip-addr,.grp-nm,.grp-ev{overflow-wrap:anywhere;word-break:break-all}
+.card,.cb,.sc{min-width:0}
+.sc .sc-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc .sc-l,.sc .sc-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* classic anomaly rows: consistent rhythm + rounded severity rail */
+.anom-row{border-radius:8px;padding:9px 12px 9px 10px !important;margin-bottom:6px !important}
+body.light .anom-row{border:1px solid #FECACA;border-left-width:3px}
+/* top source/dest lists: align counts as tabular numerals */
+.ip-cnt,.pcnt,.cnt{font-variant-numeric:tabular-nums}
+/* ── detail-pane polish (Packet Summary tree + hex) ─────────────────── */
+.dtab{font-size:12px !important;padding:9px 16px !important}
+body.light .hbytes{color:#334155 !important}
+body.light .hoff{color:#94a3b8 !important}
+body.light .hascii{color:#64748b !important}
+/* ── AI panel: composer must not clip its multi-line placeholder ────── */
+#sb textarea,textarea.inp{min-height:54px !important;line-height:1.45 !important;resize:vertical}
+/* ── flow diagram: long IPv6 host headers wrap inside their column ──── */
+.flow-host,.fs-host,[class*="flow"] th{overflow-wrap:anywhere;word-break:break-word}
+/* ── packet table: numeric columns read as numbers ──────────────────── */
+#pt td{font-variant-numeric:tabular-nums}
+
+/* ── 3-column #app grid layout: suppress the legacy fixed .nav and its ──
+   body indent so the grid occupies the full viewport width.            ── */
+body:has(#app){padding-left:0 !important}
+body:has(#app) .nav{display:none !important}
+/* Ensure #app itself starts flush against the left edge */
+#app{margin-left:0 !important;width:100% !important}
+

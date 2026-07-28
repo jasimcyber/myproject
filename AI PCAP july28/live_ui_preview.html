@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Network Analyzer — Live Switch Statistics (UI preview)</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap');
+:root{
+  --bg:#F8FAFC;--panel:#FFFFFF;--card:#FFFFFF;--border:#E5E7EB;
+  --acc:#7C3AED;--acc2:#2563EB;--ok:#10B981;--warn:#F59E0B;--err:#EF4444;
+  --text:#0F172A;--body:#334155;--muted:#475569;--hover:#F3F4F6;--activebg:#EEF2FF;
+  --sans:'Inter',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+html{scroll-behavior:smooth}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--body);font-family:var(--sans);font-size:14px;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.shell{display:flex;min-height:100vh}
+
+/* ── SIDEBAR (verbatim component set) ─────────────────────────── */
+.sidebar{width:280px;flex:0 0 280px;background:var(--panel);border-right:1px solid var(--border);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 14px;overflow-y:auto}
+.main{flex:1;min-width:0}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 30px 64px}
+@media(max-width:900px){.sidebar{display:none}.wrap{padding:18px}}
+.sb-brand{display:flex;align-items:center;gap:11px;padding:6px 10px 16px;margin-bottom:6px;border-bottom:1px solid var(--border)}
+.sb-logo{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.sb-brand b{font:800 15px var(--sans);color:var(--text);display:block;line-height:1.15}
+.sb-brand span{font:500 10px var(--sans);color:var(--muted)}
+.sb-sec{font:700 10px var(--sans);text-transform:uppercase;letter-spacing:.09em;color:var(--muted);padding:16px 12px 7px}
+.nav-i{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;color:var(--body);font:600 14px var(--sans);cursor:pointer;transition:.12s;margin-bottom:2px}
+.nav-i .ic{width:17px;height:17px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);flex-shrink:0;font-size:14px}
+.nav-i:hover{background:var(--hover)}
+.nav-i.active{background:var(--activebg);color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.nav-i.disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+.sb-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.sb-note{font:500 11px var(--sans);color:var(--muted);line-height:1.5;padding:0 2px}
+.sb-note b{color:var(--text)}
+
+/* ── PAGE HEAD / BUTTONS (verbatim) ───────────────────────────── */
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.pagehead h1{font:800 22px var(--sans);margin:0;color:var(--text);letter-spacing:-.3px;display:flex;align-items:center;gap:10px}
+.pagehead .sub{font:500 12px var(--sans);color:var(--muted);margin-top:4px}
+.btn{border:1px solid var(--border);background:var(--panel);color:var(--body);border-radius:9px;padding:9px 14px;font:700 12px var(--sans);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.14s}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:linear-gradient(135deg,var(--acc),var(--acc2));border:none;color:#fff;box-shadow:0 6px 16px -6px var(--acc)}
+.btn.danger{background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C}
+.btn.danger:hover{background:#FEE2E2}
+.btn:disabled{opacity:.55;cursor:default}
+.badge{display:inline-block;font:800 9px var(--sans);text-transform:uppercase;letter-spacing:.06em;padding:4px 9px;border-radius:6px;color:#fff}
+
+/* ── KPI CARDS (verbatim) ─────────────────────────────────────── */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:24px}
+@media(max-width:1080px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.kpis{grid-template-columns:1fr}}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px 24px;position:relative;overflow:hidden;transition:.16px;min-height:112px;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.08)}
+.kpi:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(0,0,0,.10),0 16px 32px -12px rgba(0,0,0,.12)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--c,var(--acc))}
+.kpi .v{font:700 32px var(--sans);line-height:1;color:var(--c,var(--text));letter-spacing:-.5px}
+.kpi .l{font:600 13px var(--sans);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-top:12px}
+.kpi .s{font:500 12px var(--mono);color:var(--muted);margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── PANELS / GRID (verbatim) ─────────────────────────────────── */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;margin-bottom:18px}
+.dash-grid .panel{margin-bottom:0}
+.dash-grid .span2{grid-column:1 / -1}
+@media(max-width:820px){.dash-grid{grid-template-columns:1fr}}
+.panel,.card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.07);margin-bottom:18px}
+.panel .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 20px;border-bottom:1px solid var(--border);font:700 14px var(--sans);color:var(--text);margin:0}
+.panel .ph .cnt{font:600 11px var(--mono);color:var(--muted);background:var(--hover);border:1px solid var(--border);border-radius:10px;padding:2px 9px}
+.panel .pbody{padding:16px 20px}
+
+/* ── BAR ROWS (verbatim) ──────────────────────────────────────── */
+.bar-row{display:flex;align-items:center;gap:10px;margin:10px 0}
+.bar-row .nm{min-width:130px;max-width:130px;font:600 13px var(--mono);color:var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{flex:1;height:9px;background:rgba(100,116,139,.16);border-radius:5px;overflow:hidden}
+.bar-fill{display:block;height:100%;min-width:6px;border-radius:5px;transition:width .6s cubic-bezier(.3,.8,.3,1)}
+.bar-row .ct{font:600 12px var(--mono);color:var(--muted);min-width:96px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ── TABLE (verbatim) ─────────────────────────────────────────── */
+.v2tbl{width:100%;border-collapse:collapse}
+.v2tbl th{text-align:left;font:700 10px var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:7px 9px;border-bottom:1px solid var(--border)}
+.v2tbl td{padding:8px 9px;border-bottom:1px solid var(--border);color:var(--body);font:500 13px var(--sans)}
+.v2tbl tbody tr:last-child td{border-bottom:none}
+.v2tbl th.num,.v2tbl td.num{text-align:right;font-family:var(--mono)}
+.v2tbl td.svc{font-weight:700}
+.v2tbl td.muted{color:var(--muted)}
+.v2tbl tbody tr:hover td{background:var(--hover)}
+
+/* ── CHART ── */
+.chart{position:relative;height:160px}
+.chart canvas{width:100%;height:100%;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:11px;font:600 12px var(--mono);color:var(--muted)}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+
+/* ── live-specific bits ── */
+.lv-form{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.lv-fld{display:flex;flex-direction:column;gap:6px}
+.lv-fld label{font:700 10px var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.lv-fld input,.lv-fld select{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:9px 12px;color:var(--text);font:500 13px var(--mono);outline:none;min-width:150px}
+.lv-fld input:focus,.lv-fld select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(124,58,237,.14)}
+.lv-fld-wide{flex-basis:100%;width:100%}
+.lv-vlan-row{display:flex;gap:8px}
+.lv-vlan-row input{flex:1}
+.lv-vlan-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.lv-vlan-chip{display:inline-flex;align-items:center;gap:7px;background:var(--activebg);border:1px solid #C7D2FE;color:var(--acc);border-radius:14px;padding:4px 6px 4px 11px;font:600 12px var(--mono)}
+.lv-vlan-chip button{background:none;border:none;color:inherit;cursor:pointer;font:700 13px var(--sans);line-height:1;padding:2px 5px;border-radius:50%;opacity:.65}
+.lv-vlan-chip button:hover{opacity:1;background:rgba(124,58,237,.12)}
+#lv-ip{min-width:170px}
+.lv-err{display:none;margin-top:14px;padding:10px 13px;border-radius:9px;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;font:600 12px var(--mono)}
+.lv-err.show{display:block}
+#lv-cleanup{display:none;margin-top:14px}
+#lv-cleanup.show{display:block}
+.lv-cln{padding:12px 15px;border-radius:9px;font:500 12px var(--mono);line-height:1.5}
+.lv-cln.ok{background:#F0FDF4;border:1px solid #BBF7D0;color:#15803D}
+.lv-cln.warn{background:#FFFBEB;border:1px solid #FDE68A;color:#B45309}
+.lv-cln pre{margin:8px 0 0;padding:9px 11px;background:rgba(15,23,42,.05);border-radius:6px;font:500 10px var(--mono);color:var(--muted);white-space:pre-wrap;max-height:150px;overflow:auto}
+
+.lv-chip{display:inline-flex;align-items:center;gap:6px;background:var(--hover);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font:600 11px var(--mono);color:var(--muted)}
+.lv-chip.warn{background:#FFFBEB;border-color:#FDE68A;color:#B45309}
+.lv-statusbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:14px 20px}
+.lv-pulse{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:lvpulse 1.6s ease-in-out infinite}
+.lv-pulse.paused{background:var(--muted);animation:none}
+@keyframes lvpulse{0%,100%{box-shadow:0 0 0 0 rgba(16,185,129,.4)}50%{box-shadow:0 0 0 5px rgba(16,185,129,0)}}
+#lv-filter{background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);font:500 12px var(--mono);padding:6px 11px;width:230px}
+#lv-filter:focus{outline:none;border-color:var(--acc)}
+.lv-flowsvg-wrap{max-height:300px;overflow:auto;background:var(--bg)}
+.lv-feed-wrap{max-height:300px;overflow:auto}
+
+/* ── capture health banner + pipeline diagnostics (same design language) ── */
+.lv-chip.ok{background:#F0FDF4;border-color:#BBF7D0;color:#15803D}
+.lv-chip.err{background:#FEF2F2;border-color:#FECACA;color:#B91C1C}
+.lv-health{display:none;align-items:flex-start;gap:10px;margin-bottom:18px;padding:13px 16px;border-radius:12px;font:600 12.5px var(--sans);line-height:1.5;border:1px solid var(--border);background:var(--card)}
+.lv-health.show{display:flex}
+.lv-health .ic{font-size:15px;line-height:1.2;flex-shrink:0}
+.lv-health .sub{font:500 11.5px var(--mono);color:var(--muted);margin-top:3px;display:block}
+.lv-health.ok{background:#F0FDF4;border-color:#BBF7D0;color:#15803D}
+.lv-health.warn{background:#FFFBEB;border-color:#FDE68A;color:#B45309}
+.lv-health.err{background:#FEF2F2;border-color:#FECACA;color:#B91C1C}
+.lv-health.info{background:var(--activebg);border-color:#C7D2FE;color:#4338CA}
+.pipe-stats{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.pipe-stat{flex:1;min-width:132px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:13px 15px;position:relative}
+.pipe-stat .v{font:700 24px var(--sans);color:var(--text);letter-spacing:-.4px;font-variant-numeric:tabular-nums;line-height:1}
+.pipe-stat .l{font:600 10px var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:8px}
+.pipe-stat.bad{background:#FEF2F2;border-color:#FECACA}
+.pipe-stat.bad .v{color:var(--err)}
+.pipe-arrow{display:flex;align-items:center;color:var(--border);font-size:18px;flex:0 0 auto}
+@media(max-width:820px){.pipe-arrow{display:none}}
+.pipe-fail{margin-top:12px;font:500 11.5px var(--mono);color:#B91C1C;background:#FEF2F2;border:1px solid #FECACA;border-radius:9px;padding:8px 11px;display:none}
+.pipe-fail.show{display:block}
+
+*{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-thumb{background:var(--border);border-radius:5px;border:2px solid transparent;background-clip:content-box}
+</style>
+</head>
+<body>
+
+<!-- LIVE SWITCH STATISTICS — sidebar tab preview
+     Rebuilt on the current light / purple / left-sidebar design system
+     (sidebar, nav-i, kpi, panel, bar-row, v2tbl — same class names/markup
+     as the compiled dashboard), so dropping this section + the one nav-i
+     link into the real page is a straight copy-paste. /api/live/* is
+     mocked below since there's no server in this preview. -->
+
+<div class="shell">
+
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo">🔬</div>
+      <div><b>AI Network</b><span>Analyzer</span></div>
+    </div>
+
+    <div class="sb-sec">Live Capture</div>
+    <a class="nav-i active" href="#sec-live"><span class="ic">📡</span> Live Switch Stats</a>
+
+    <div class="sb-sec">Network Insights</div>
+    <a class="nav-i disabled" title="Shown on the main dashboard"><span class="ic">📊</span> Overview</a>
+    <a class="nav-i disabled" title="Shown on the main dashboard"><span class="ic">📈</span> Traffic</a>
+    <a class="nav-i disabled" title="Shown on the main dashboard"><span class="ic">🕸</span> Network Map</a>
+    <a class="nav-i disabled" title="Shown on the main dashboard"><span class="ic">🔌</span> Protocols</a>
+    <a class="nav-i disabled" title="Shown on the main dashboard"><span class="ic">💬</span> Top Talkers</a>
+    <a class="nav-i disabled" title="Shown on the main dashboard"><span class="ic">⚠️</span> Anomalies</a>
+
+    <div class="sb-foot">
+      <p class="sb-note"><b>Preview build.</b> Live Switch Stats restyled to match the current
+      sidebar dashboard. Running on a mock data feed — no switch, no server.</p>
+    </div>
+  </aside>
+
+  <div class="main"><div class="wrap">
+
+    <div class="pagehead">
+      <div>
+        <h1>📡 Live Switch Statistics <span class="badge" style="background:var(--warn)">Experimental</span></h1>
+        <div class="sub">ERSPAN mirror preview · mock data feed</div>
+      </div>
+      <div id="lv-pagehead-actions"></div>
+    </div>
+
+    <div id="sec-live">
+
+      <!-- ══════════ SETUP ══════════ -->
+      <div id="lv-setup">
+        <div class="panel" style="max-width:760px">
+          <div class="ph">Start a live capture</div>
+          <div class="pbody">
+            <p style="font:500 12.5px var(--sans);color:var(--muted);line-height:1.65;margin:0 0 16px">
+              Point this at an Extreme EXOS / Switch&nbsp;Engine switch. It creates a temporary ERSPAN
+              mirror (<span style="font:600 11.5px var(--mono);color:var(--acc2)">AI_CAPTURE</span>),
+              tunnels the mirrored traffic here, shows live packets/sec and per-flow stats, and on stop
+              it disables + deletes the mirror and verifies the switch is clean. Live packet counting
+              needs elevated capture on this host (scapy or tcpdump, run with sudo); the mirror bring-up
+              and cleanup happen over SSH regardless.
+            </p>
+            <div class="lv-form">
+              <div class="lv-fld"><label>Switch IP</label><input id="lv-ip" placeholder="10.10.1.45" autocomplete="off"></div>
+              <div class="lv-fld"><label>User</label><input id="lv-user" value="admin" autocomplete="off"></div>
+              <div class="lv-fld"><label>Password</label><input id="lv-pass" type="password" autocomplete="off"></div>
+              <div class="lv-fld lv-fld-wide" style="margin-top:6px">
+                <label>Capture Target</label>
+                <select id="lv-target" onchange="lvTargetMode()" style="max-width:340px">
+                  <option value="port">Port (e.g. 1, 48, 1:2)</option>
+                  <option value="vlan">VLAN</option>
+                </select>
+              </div>
+              <div id="lv-port-fields" class="lv-form" style="width:100%">
+                <div class="lv-fld"><label>Source Port</label><input id="lv-port" placeholder="e.g. 1:1" autocomplete="off"></div>
+                <div class="lv-fld"><label>Direction</label>
+                  <select id="lv-dir">
+                    <option value="ingress-and-egress">ingress-and-egress</option>
+                    <option value="ingress">ingress</option>
+                    <option value="egress">egress</option>
+                  </select>
+                </div>
+                <div class="lv-fld"><label>Gateway (optional)<br><small style="opacity:.6">only if analyzer is unreachable from switch</small></label><input id="lv-gw" placeholder="e.g. 10.10.1.1" autocomplete="off"></div>
+              </div>
+              <div id="lv-vlan-fields" class="lv-fld lv-fld-wide" style="display:none">
+                <label>VLAN mirror source(s) <small style="opacity:.6">ingress only — each runs its own "add vlan" on the switch</small></label>
+                <div class="lv-vlan-row">
+                  <input id="lv-vlan-in" placeholder="e.g. Sales" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();lvAddVlan();}">
+                  <button type="button" class="btn" onclick="lvAddVlan()">+ Add VLAN</button>
+                </div>
+                <div id="lv-vlan-chips" class="lv-vlan-chips"></div>
+              </div>
+              <button id="lv-start" class="btn primary" onclick="lvStart()">▶&nbsp; Start Live Capture</button>
+            </div>
+            <div id="lv-err" class="lv-err"></div>
+            <div id="lv-cleanup"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════ LIVE DASHBOARD (shown once capture starts) ══════════ -->
+      <div id="lv-dash" style="display:none">
+
+        <div class="panel">
+          <div class="lv-statusbar">
+            <span class="lv-chip">📡 <span id="lv-swip">—</span></span>
+            <span class="lv-chip">Port <span id="lv-swport">—</span></span>
+            <span class="lv-chip">Mirror <span id="lv-sid">—</span></span>
+            <span class="lv-chip" id="lv-mstatus" style="display:none"></span>
+            <span class="lv-chip" id="lv-src-chip" style="display:none">📥 <span id="lv-src"></span></span>
+            <span class="lv-chip" id="lv-backend-chip" style="display:none">Backend <span id="lv-backend"></span></span>
+            <span class="lv-chip">⏱ <span id="lv-uptime">0:00</span></span>
+            <span class="lv-chip warn" id="lv-anom" style="display:none">⚠ STP/LACP anomaly</span>
+            <span class="lv-chip" id="lv-live" style="color:var(--ok);border-color:#BBF7D0;background:#F0FDF4"><span class="lv-pulse" id="lv-pulse"></span> LIVE</span>
+            <div style="margin-left:auto;display:flex;gap:8px">
+              <button class="btn" id="lv-pause" onclick="lvTogglePause()">⏸ Pause</button>
+              <button class="btn danger" onclick="lvStop()">■ Stop &amp; clean up</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lv-health" id="lv-health"><span class="ic" id="lv-health-ic"></span><div><span id="lv-health-msg"></span><span class="sub" id="lv-health-sub"></span></div></div>
+
+        <div class="kpis">
+          <div class="kpi" style="--c:var(--acc)"><div class="v" id="lv-k-pps">0</div><div class="l">Packets / sec</div><div class="s">live rate</div></div>
+          <div class="kpi" style="--c:var(--ok)"><div class="v" id="lv-k-bw">0bps</div><div class="l">Bandwidth</div><div class="s">current bitrate</div></div>
+          <div class="kpi" style="--c:var(--acc2)"><div class="v" id="lv-k-pkts">0</div><div class="l">Total Packets</div><div class="s">this session</div></div>
+          <div class="kpi" style="--c:var(--warn)"><div class="v" id="lv-k-bytes">0B</div><div class="l">Total Bytes</div><div class="s">captured</div></div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="panel">
+            <div class="ph">Live Protocol Distribution</div>
+            <div class="pbody" id="lv-proto"></div>
+          </div>
+          <div class="panel">
+            <div class="ph">Top Flows <span class="cnt" id="lv-flow-cnt">0</span></div>
+            <div class="pbody" id="lv-flows"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="ph">
+            Packet Rate — 60s
+            <input id="lv-filter" placeholder="filter: protocol / ip / port…" oninput="lvOnFilter(this.value)">
+            <span class="cnt" id="lv-count">0 pkts</span>
+          </div>
+          <div class="pbody">
+            <div class="chart"><canvas id="lv-rate"></canvas></div>
+            <div class="legend"><span><i style="background:var(--acc)"></i>pkt/s</span><span><i style="background:var(--ok)"></i>Mbps</span></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="ph">Capture Pipeline <span class="cnt" id="lv-pipe-rate">—</span></div>
+          <div class="pbody">
+            <div class="pipe-stats" id="lv-pipe"></div>
+            <div class="pipe-fail" id="lv-pipe-fail"></div>
+          </div>
+        </div>
+
+        <div class="dash-grid" style="align-items:start">
+          <div class="panel">
+            <div class="ph">Flow Sequence <span class="cnt" id="lv-flowmeta">0 hosts</span></div>
+            <div class="pbody lv-flowsvg-wrap" id="lv-flowscroll" style="padding:0">
+              <svg id="lv-flowsvg" width="100%" height="10"></svg>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="ph">Live Packet Feed</div>
+            <div class="pbody lv-feed-wrap" style="padding:0">
+              <table class="v2tbl">
+                <thead><tr><th>Time</th><th>Src</th><th>Dst</th><th>Proto</th><th class="num">Len</th><th>Info</th></tr></thead>
+                <tbody id="lv-feed"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /lv-dash -->
+
+    </div><!-- /sec-live -->
+
+  </div></div><!-- /wrap /main -->
+
+</div><!-- /shell -->
+
+<script>
+/* ── mock backend: no switch, no server ─────────────────────────────────── */
+(function(){
+  var t0=Date.now(), seq=0, totP=0, totB=0, feed=[];
+  var pc={TCP:0,UDP:0,ICMP:0,ARP:0,STP:0,LACP:0};
+  var flows={};
+  var ppsH=Array(60).fill(0), bpsH=Array(60).fill(0);
+  var SUB="10.10.1.", REM=["10.0.0.1","192.168.5.2","10.10.2.45","172.16.8.10"];
+  var TCPS=[[443,"HTTPS"],[22,"SSH"],[80,"HTTP"],[179,"BGP"]], UDPS=[[53,"DNS"],[161,"SNMP"],[67,"DHCP"]];
+  function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a;}
+  function pick(a){return a[Math.floor(Math.random()*a.length)];}
+  function rip(){return SUB+ri(2,60);}
+  function gen(){
+    var pr=pick(["TCP","TCP","TCP","UDP","UDP","ICMP","ARP","TCP","STP","LACP"]);
+    var src="",dst="",sz=64,info="",sp=null,dp=null, loc=Math.random()>0.4;
+    if(pr==="TCP"){var s=pick(TCPS);src=loc?rip():pick(REM);dst=loc?pick(REM):rip();sp=loc?ri(1024,65535):s[0];dp=loc?s[0]:ri(1024,65535);sz=ri(64,1460);info=sp+"\u2192"+dp+" ["+pick(["SYN","ACK","PSH,ACK","FIN,ACK","RST"])+"]";}
+    else if(pr==="UDP"){var u=pick(UDPS);src=rip();dst=pick(REM);sp=dp=u[0];sz=ri(64,512);info=sp+"\u2192"+dp;}
+    else if(pr==="ICMP"){src=rip();dst=pick(REM);sz=ri(64,128);info=pick(["Echo Request","Echo Reply","Unreachable"]);}
+    else if(pr==="ARP"){src=rip();dst=rip();sz=64;info="Who has "+dst+"? Tell "+src;}
+    else if(pr==="STP"){src="00:04:96:9b:c1:03";dst="01:80:c2:00:00:00";sz=64;info=pick(["Config BPDU","TCN BPDU","RSTP/MSTP BPDU"]);}
+    else {src="00:04:96:9b:c1:03";dst="01:80:c2:00:00:02";sz=124;info="LACPDU";}
+    seq++; return {seq:seq,ts:Date.now()/1000,proto:pr,src:src,dst:dst,sport:sp,dport:dp,size:sz,info:info};
+  }
+  var nf=0;   // simulated normalization failures (a few GRE frames fail ERSPAN decode)
+  function tick(){
+    var n=ri(6,16);
+    for(var i=0;i<n;i++){var p=gen();totP++;totB+=p.size;pc[p.proto]=(pc[p.proto]||0)+1;
+      if(p.sport){var k=p.src+" \u2192 "+p.dst; flows[k]=flows[k]||{flow:k,packets:0,bytes:0}; flows[k].packets++; flows[k].bytes+=p.size;}
+      feed.push(p);}
+    if(Math.random()<0.35) nf++;
+    if(feed.length>256) feed=feed.slice(-256);
+    ppsH.push(n); ppsH=ppsH.slice(-60);
+    bpsH.push(feed.slice(-n).reduce(function(s,p){return s+p.size;},0)*8); bpsH=bpsH.slice(-60);
+  }
+  setInterval(tick,750);
+  function snap(){
+    var tf=Object.keys(flows).map(function(k){return flows[k];}).sort(function(a,b){return b.packets-a.packets;}).slice(0,8);
+    var pps=ppsH[ppsH.length-1]||0, bps=(bpsH[bpsH.length-1]||0);
+    var el=(Date.now()-t0)/1000;
+    // demo: mirror comes up ~4s after start; capture confirmed once packets flow
+    var mstatus = el<4 ? "DOWN" : "UP_ACTIVE";
+    var confirmed = totP>0 && el>=4;
+    return {running:true, phase: confirmed?"capture_confirmed":"capturing",
+      sid:"ERSPAN-DEMO1", switch_ip:"10.10.1.45", source_port:"1:7",
+      direction:"ingress-and-egress", backend:"scapy",
+      backend_note: el<4 ? "Down. IP forwarding not enabled on VLAN to route" : "receiving ERSPAN from 10.127.11.163",
+      elapsed:el, pps:pps, bps:bps, total_packets:totP, total_bytes:totB,
+      pps_history:ppsH.slice(), bps_history:bpsH.slice(),
+      protocol_counts:Object.assign({},pc), top_protocols:Object.keys(pc).map(function(k){return [k,pc[k]];}),
+      top_flows:tf, unique_flows:Object.keys(flows).length, recent_packets:feed.slice(), decoded:true,
+      // enriched diagnostics
+      mirror_status:mstatus, capture_confirmed:confirmed, no_traffic:false,
+      outer_src:"10.127.11.163", capture_iface:"utun4", ip_forwarding_enabled_vlan:"",
+      counters:{raw_gre_packets_received:totP+nf, erspan_packets_decoded:totP,
+                inner_frames_extracted:totP, normalization_failures:nf},
+      last_decode_failure: nf>0 ? "ERSPAN decode failed after GRE" : ""};
+  }
+  var realFetch=window.fetch;
+  window.fetch=function(url,opts){
+    url=String(url);
+    if(url.indexOf("/api/live/start")>=0) return Promise.resolve({ok:true,json:function(){return Promise.resolve({ok:true,switch_ip:"10.10.1.45",analyzer_ip:"10.10.1.9",mirror_name:"AI_CAPTURE"});}});
+    if(url.indexOf("/api/live/stats")>=0) return Promise.resolve({ok:true,json:function(){return Promise.resolve(snap());}});
+    if(url.indexOf("/api/live/stop")>=0)  return Promise.resolve({ok:true,json:function(){return Promise.resolve({ok:true,cleaned:true,mirror_name:"AI_CAPTURE",cleanup:{cleaned:true,present_after_delete:false,show_mirror_output:"Mirror AI_CAPTURE not found."}});}});
+    return realFetch?realFetch(url,opts):Promise.reject("no fetch");
+  };
+  window.addEventListener("load",function(){ setTimeout(function(){ var f=document.getElementById("lv-ip"); if(f&&!f.value) f.value="10.10.1.45"; if(window.lvStart) window.lvStart(); },200); });
+})();
+</script>
+
+<script>
+(function(){
+  var LV = { iv:null, feed:[], flowPkts:[], flowHosts:[], hostCol:{}, hostIdx:0, lastSeq:0, paused:false, filter:"", started:0 };
+  window._LV = LV;
+
+  function cssVar(n,fb){ try{ var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v||fb; }catch(e){ return fb; } }
+  /* light-background palette — darker/saturated shades read clearly on white */
+  var PAL = [cssVar('--acc','#7C3AED'), cssVar('--ok','#10B981'), cssVar('--acc2','#2563EB'), '#B45309', '#DB2777', '#0891B2', '#059669'];
+  var PROTO = {
+    TCP:'#2563EB', UDP:'#059669', ICMP:cssVar('--err','#DC2626'), ARP:'#D97706',
+    STP:'#EA580C', LACP:'#DB2777', LLDP:'#0891B2', CDP:cssVar('--acc','#7C3AED'), IGMP:'#0D9488',
+    IPv6:'#0284C7', GRE:'#64748B', ERSPAN:'#475569', Marker:'#EA580C'
+  };
+  function pcol(p){ return PROTO[p] || cssVar('--muted','#475569'); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function $(id){ return document.getElementById(id); }
+  function fmtBytes(b){ if(b<1024)return (b|0)+"B"; if(b<1e6)return (b/1024).toFixed(1)+"KB"; if(b<1e9)return (b/1e6).toFixed(2)+"MB"; return (b/1e9).toFixed(2)+"GB"; }
+  function fmtRate(bps){ if(bps<1e3)return (bps|0)+"bps"; if(bps<1e6)return (bps/1e3).toFixed(1)+"Kbps"; if(bps<1e9)return (bps/1e6).toFixed(2)+"Mbps"; return (bps/1e9).toFixed(2)+"Gbps"; }
+  function fmtDur(s){ s=s|0; return (s/60|0)+":"+String(s%60).padStart(2,"0"); }
+  function hostCol(ip){ if(!LV.hostCol[ip]) LV.hostCol[ip]=PAL[(LV.hostIdx++)%PAL.length]; return LV.hostCol[ip]; }
+  function shortIP(ip){ var p=String(ip).split("."); return (p.length===4&&ip.indexOf("10.")===0)?p.slice(2).join("."):ip; }
+  function looksIP(s){ return typeof s==="string" && s.split(".").length===4 && /^[0-9.]+$/.test(s); }
+
+  LV.pendingVlans=[];
+  window.lvTargetMode = function(){
+    var mode = ($("lv-target")||{}).value || "port";
+    var pf = $("lv-port-fields"), vf = $("lv-vlan-fields");
+    if(pf) pf.style.display = (mode === "port") ? "flex" : "none";
+    if(vf) vf.style.display = (mode === "vlan") ? "" : "none";
+  };
+  window.lvAddVlan = function(){
+    var inp=$("lv-vlan-in"); if(!inp) return;
+    var v=inp.value.trim(); if(!v) return;
+    if(!/^[A-Za-z][\w-]*$/.test(v)){ var err=$("lv-err"); err.textContent="VLAN name must start with a letter."; err.classList.add("show"); return; }
+    if(LV.pendingVlans.indexOf(v)<0) LV.pendingVlans.push(v);
+    inp.value=""; lvRenderVlanChips();
+  };
+  window.lvRemoveVlan = function(i){ LV.pendingVlans.splice(i,1); lvRenderVlanChips(); };
+  function lvRenderVlanChips(){
+    var box=$("lv-vlan-chips"); if(!box) return;
+    box.innerHTML = LV.pendingVlans.map(function(v,i){
+      return '<span class="lv-vlan-chip">'+esc(v)+'<button type="button" title="Remove" onclick="lvRemoveVlan('+i+')">&times;</button></span>';
+    }).join("");
+  }
+
+  window.lvStart = function(){
+    var ip=$("lv-ip").value.trim();
+    var err=$("lv-err");
+    if(!ip){ err.textContent="Enter the switch IP address."; err.classList.add("show"); return; }
+    err.classList.remove("show");
+    $("lv-cleanup").classList.remove("show");
+    var btn=$("lv-start"); btn.disabled=true; btn.innerHTML="&#8987;&nbsp; Starting&hellip;";
+    var targetMode=($("lv-target")||{}).value||"port";
+    var portVal="", dirVal="ingress-and-egress", vlansVal=[];
+    if(targetMode==="port"){
+      portVal=$("lv-port").value.trim(); if(!portVal) portVal="1:1";
+      dirVal=$("lv-dir").value;
+    } else {
+      vlansVal=LV.pendingVlans.slice();
+      if(!vlansVal.length){ err.textContent="Add at least one VLAN name."; err.classList.add("show"); btn.disabled=false; btn.innerHTML="&#9654;&nbsp; Start Live Capture"; return; }
+      dirVal="ingress";
+    }
+    var body={switch_ip:ip, user:$("lv-user").value, password:$("lv-pass").value,
+              source_port:portVal, direction:dirVal, vlans:vlansVal};
+    fetch("/api/live/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ return {ok:r.ok,j:j}; }); })
+      .then(function(res){
+        btn.disabled=false; btn.innerHTML="&#9654;&nbsp; Start Live Capture";
+        if(!res.ok || res.j.error || res.j.ok===false){
+          err.textContent = res.j.error || "Failed to start live capture."; err.classList.add("show"); return;
+        }
+        LV.feed=[]; LV.flowPkts=[]; LV.flowHosts=[]; LV.lastSeq=0; LV.paused=false; LV.started=Date.now();
+        $("lv-swip").textContent = res.j.switch_ip || ip;
+        $("lv-swport").textContent = body.source_port;
+        $("lv-sid").textContent = res.j.mirror_name || "AI_CAPTURE";
+        $("lv-setup").style.display="none";
+        $("lv-dash").style.display="block";
+        if(LV.iv) clearInterval(LV.iv);
+        lvPoll(); LV.iv=setInterval(lvPoll, 750);
+      })
+      .catch(function(e){
+        btn.disabled=false; btn.innerHTML="&#9654;&nbsp; Start Live Capture";
+        err.textContent="Network error: "+e; err.classList.add("show");
+      });
+  };
+
+  window.lvStop = function(){
+    if(LV.iv){ clearInterval(LV.iv); LV.iv=null; }
+    var xb=document.querySelector("#lv-dash .btn.danger");
+    if(xb){ xb.textContent="Cleaning up…"; xb.disabled=true; }
+    fetch("/api/live/stop",{method:"POST"}).then(function(r){ return r.json(); })
+      .then(function(res){ lvCloseDash(); lvRenderCleanup(res); })
+      .catch(function(){ lvCloseDash(); lvRenderCleanup({ok:false,error:"stop request failed"}); })
+      .finally(function(){ if(xb){ xb.innerHTML="■ Stop &amp; clean up"; xb.disabled=false; } });
+  };
+
+  function lvCloseDash(){
+    $("lv-dash").style.display="none";
+    $("lv-setup").style.display="block";
+  }
+
+  function lvRenderCleanup(res){
+    var box=$("lv-cleanup"); var cl=res.cleanup||{};
+    var cleaned = res.cleaned || cl.cleaned;
+    var html;
+    if(cleaned){
+      html='<div class="lv-cln ok">&#10003; Mirror <b>'+esc(res.mirror_name||"AI_CAPTURE")+
+        '</b> disabled, deleted and verified removed from the switch. Config is clean.';
+    }else{
+      html='<div class="lv-cln warn">&#9888; Mirror may still be present on the switch &mdash; please verify manually.';
+      if(res.error) html+='<br>'+esc(res.error);
+    }
+    var out = cl.show_mirror_output;
+    if(out) html+='<pre>'+esc(out)+'</pre>';
+    html+='</div>';
+    box.innerHTML=html; box.classList.add("show");
+  }
+
+  window.lvTogglePause = function(){
+    LV.paused=!LV.paused;
+    var b=$("lv-pause");
+    b.innerHTML = LV.paused ? "&#9654; Resume" : "&#9208; Pause";
+    var live=$("lv-live"), dot=$("lv-pulse");
+    dot.classList.toggle("paused", LV.paused);
+    live.style.color = LV.paused ? "var(--muted)" : "var(--ok)";
+    live.style.background = LV.paused ? "var(--hover)" : "#F0FDF4";
+    live.style.borderColor = LV.paused ? "var(--border)" : "#BBF7D0";
+    live.lastChild.textContent = LV.paused ? " PAUSED" : " LIVE";
+  };
+  window.lvOnFilter = function(v){ LV.filter=(v||"").toLowerCase().trim(); lvRenderFeed(); };
+
+  function lvPoll(){
+    fetch("/api/live/stats").then(function(r){ return r.json(); }).then(function(d){
+      if(!d) return;
+      if(d.running===false && d.phase==="error"){
+        if(LV.iv){ clearInterval(LV.iv); LV.iv=null; }
+        lvCloseDash(); lvRenderCleanup({ok:false,error:d.error||"capture stopped unexpectedly"});
+        return;
+      }
+      if(d.sid) $("lv-sid").textContent=d.sid;
+      if(d.switch_ip) $("lv-swip").textContent=d.switch_ip;
+      if(d.source_port) $("lv-swport").textContent=d.source_port;
+      if(d.backend){ $("lv-backend-chip").style.display=""; $("lv-backend").textContent=d.backend; }
+      $("lv-uptime").textContent = fmtDur(d.elapsed||((Date.now()-LV.started)/1000));
+      $("lv-k-pps").textContent = Math.round(d.pps||0).toLocaleString();
+      $("lv-k-bw").textContent = fmtRate(d.bps||0);
+      $("lv-k-pkts").textContent = (d.total_packets||0).toLocaleString();
+      $("lv-k-bytes").textContent = fmtBytes(d.total_bytes||0);
+      lvRenderProto(d);
+      lvRenderFlows(d.top_flows||[]);
+      lvDrawRate(d.pps_history||[], d.bps_history||[]);
+      lvAnomaly(d);
+      lvRenderStatus(d);
+      lvRenderHealth(d);
+      lvRenderPipeline(d);
+      var pkts = d.recent_packets||[];
+      var maxSeq = LV.lastSeq;
+      for(var i=0;i<pkts.length;i++){ if(pkts[i].seq>maxSeq) maxSeq=pkts[i].seq; }
+      if(!LV.paused){
+        for(var j=0;j<pkts.length;j++){
+          var p=pkts[j]; if(p.seq<=LV.lastSeq) continue;
+          LV.feed.unshift(p);
+          if(looksIP(p.src)&&looksIP(p.dst)){
+            LV.flowPkts.push(p);
+            [p.src,p.dst].forEach(function(ip){ if(LV.flowHosts.indexOf(ip)<0 && LV.flowHosts.length<6) LV.flowHosts.push(ip); });
+          }
+        }
+        if(LV.feed.length>120) LV.feed.length=120;
+        if(LV.flowPkts.length>60) LV.flowPkts=LV.flowPkts.slice(-60);
+        lvRenderFeed(); lvRenderFlow();
+      }
+      LV.lastSeq=maxSeq;
+    }).catch(function(){ /* transient — keep polling */ });
+  }
+
+  function lvAnomaly(d){
+    var pc=d.protocol_counts||{}; var tot=0, bad=0;
+    for(var k in pc){ tot+=pc[k]; if(k==="STP"||k==="LACP") bad+=pc[k]; }
+    var show = tot>0 && (bad/tot)*100>5;
+    var el=$("lv-anom"); if(el) el.style.display = show ? "inline-flex" : "none";
+  }
+
+  /* mirror operational status + learned outer source / capture interface chips */
+  var MSTATUS = {
+    UP_ACTIVE:{cls:"ok",  t:"Up · Active"},
+    ENABLED:  {cls:"",    t:"Enabled"},
+    CREATED:  {cls:"",    t:"Created"},
+    DOWN:     {cls:"warn",t:"Down"},
+    ABSENT:   {cls:"err", t:"Absent"},
+    ERROR:    {cls:"err", t:"Error"}
+  };
+  function lvRenderStatus(d){
+    var el=$("lv-mstatus");
+    if(el){
+      var st=d.mirror_status||"";
+      if(st){ var m=MSTATUS[st]||{cls:"",t:st};
+        el.className="lv-chip "+m.cls; el.textContent="Mirror "+m.t; el.style.display="inline-flex"; }
+      else el.style.display="none";
+    }
+    var chip=$("lv-src-chip");
+    if(chip){
+      var parts=[]; if(d.outer_src) parts.push(d.outer_src); if(d.capture_iface) parts.push(d.capture_iface);
+      if(parts.length){ $("lv-src").textContent=parts.join(" · "); chip.style.display="inline-flex"; }
+      else chip.style.display="none";
+    }
+  }
+
+  /* one-line capture-health banner: problems first, reassurance when healthy */
+  function lvRenderHealth(d){
+    var box=$("lv-health"); if(!box) return;
+    var st=d.mirror_status||"", note=(d.backend_note||"").trim(), lvl, ic, msg, sub="";
+    var causes="Check the source port/VLAN, direction, the analyzer IP/interface, or capture "+
+               "permissions (needs sudo + scapy/tcpdump on this host).";
+    if(st==="ABSENT" || st==="ERROR"){
+      lvl="err"; ic="\u26D4"; msg="Mirror is not active on the switch ("+st.toLowerCase()+").";
+      sub=note;
+    } else if(d.no_traffic){
+      lvl="warn"; ic="\u26A0"; msg="Mirror is up, but no ERSPAN packets have arrived yet.";
+      sub=note || causes;
+    } else if(st==="DOWN"){
+      lvl="warn"; ic="\u26A0"; msg="Mirror is DOWN on the switch.";
+      sub=note || "If this is an IP-forwarding block, enable forwarding on the egress VLAN toward the analyzer.";
+    } else if(d.capture_confirmed){
+      lvl="ok"; ic="\u2713"; msg="Capture confirmed \u2014 decoding live mirrored traffic"+
+        (d.outer_src? " from "+d.outer_src : "")+".";
+      if(d.ip_forwarding_enabled_vlan) sub="IP forwarding was enabled on VLAN "+d.ip_forwarding_enabled_vlan+" for this capture (not auto-reverted).";
+    } else {
+      lvl="info"; ic="\u2026"; msg="Mirror active \u2014 waiting for the first ERSPAN packet\u2026";
+      sub=note;
+    }
+    $("lv-health-ic").textContent=ic;
+    $("lv-health-msg").textContent=msg;
+    var s=$("lv-health-sub"); s.textContent=sub||""; s.style.display=sub?"block":"none";
+    box.className="lv-health show "+lvl;
+  }
+
+  /* capture-pipeline funnel: GRE received -> decoded -> inner -> failures */
+  function lvRenderPipeline(d){
+    var c=d.counters; var host=$("lv-pipe"); if(!host) return;
+    if(!c){ host.innerHTML='<div style="font:500 12px var(--sans);color:var(--muted)">No pipeline counters (capture backend not decoding).</div>';
+            $("lv-pipe-rate").textContent="—"; $("lv-pipe-fail").classList.remove("show"); return; }
+    var raw=c.raw_gre_packets_received||0, dec=c.erspan_packets_decoded||0,
+        inn=c.inner_frames_extracted||0, fail=c.normalization_failures||0;
+    var cells=[["GRE received",raw,false],["ERSPAN decoded",dec,false],
+               ["Inner frames",inn,false],["Norm. failures",fail,fail>0]];
+    host.innerHTML=cells.map(function(cell,i){
+      var arrow = i<3 ? '<div class="pipe-arrow">\u2192</div>' : '';
+      return '<div class="pipe-stat'+(cell[2]?' bad':'')+'"><div class="v">'+
+        (cell[1]||0).toLocaleString()+'</div><div class="l">'+cell[0]+'</div></div>'+arrow;
+    }).join("");
+    $("lv-pipe-rate").textContent = raw>0 ? (Math.round((dec/raw)*100)+"% decoded") : "—";
+    var fb=$("lv-pipe-fail");
+    if(fail>0 && d.last_decode_failure){ fb.textContent="Last failure: "+d.last_decode_failure; fb.classList.add("show"); }
+    else fb.classList.remove("show");
+  }
+
+  function lvRenderProto(d){
+    var counts=d.protocol_counts||{};
+    var entries=Object.keys(counts).map(function(k){ return [k,counts[k]]; });
+    if(!entries.length && d.top_protocols) entries=d.top_protocols.slice();
+    var tot=0; entries.forEach(function(e){ tot+=e[1]; }); if(!tot) tot=1;
+    entries.sort(function(a,b){ return b[1]-a[1]; });
+    var html=entries.slice(0,8).map(function(e){
+      var pct=Math.round((e[1]/tot)*100); var c=pcol(e[0]);
+      return '<div class="bar-row"><span class="nm" style="color:'+c+'">'+esc(e[0])+'</span>'+
+        '<div class="bar-track"><span class="bar-fill" style="width:'+pct+'%;background:'+c+'"></span></div>'+
+        '<span class="ct">'+e[1].toLocaleString()+' ('+pct+'%)</span></div>';
+    }).join("");
+    $("lv-proto").innerHTML = html || '<div style="font:500 12px var(--sans);color:var(--muted)">waiting…</div>';
+  }
+
+  function lvRenderFlows(flows){
+    $("lv-flow-cnt").textContent = flows.length;
+    var maxP=1; flows.forEach(function(f){ if(f.packets>maxP) maxP=f.packets; });
+    var html=flows.slice(0,8).map(function(f){
+      var pct=Math.round((f.packets/maxP)*100);
+      return '<div class="bar-row"><span class="nm" style="max-width:180px;min-width:0;flex:1;color:var(--text)" title="'+esc(f.flow)+'">'+esc(f.flow)+'</span>'+
+        '<div class="bar-track" style="max-width:70px"><span class="bar-fill" style="width:'+pct+'%;background:var(--acc2)"></span></div>'+
+        '<span class="ct">'+(f.packets||0).toLocaleString()+'p / '+fmtBytes(f.bytes||0)+'</span></div>';
+    }).join("");
+    $("lv-flows").innerHTML = html || '<div style="font:500 12px var(--sans);color:var(--muted)">waiting…</div>';
+  }
+
+  function lvRenderFeed(){
+    var q=LV.filter;
+    var rows=LV.feed;
+    if(q){ rows=rows.filter(function(p){
+      return (p.proto||"").toLowerCase().indexOf(q)>=0 || String(p.src).indexOf(q)>=0 ||
+             String(p.dst).indexOf(q)>=0 || (p.info||"").toLowerCase().indexOf(q)>=0 ||
+             String(p.sport||"").indexOf(q)>=0 || String(p.dport||"").indexOf(q)>=0; }); }
+    $("lv-count").textContent = rows.length+" pkts";
+    var html=rows.slice(0,120).map(function(p){
+      var c=pcol(p.proto); var anom=(p.proto==="STP"||p.proto==="LACP");
+      return '<tr>'+
+        '<td class="muted" style="font-family:var(--mono);font-size:11px">'+esc(lvTs(p.ts))+'</td>'+
+        '<td style="font-family:var(--mono);font-size:11.5px">'+esc(p.src)+'</td>'+
+        '<td style="font-family:var(--mono);font-size:11.5px">'+esc(p.dst)+'</td>'+
+        '<td class="svc" style="color:'+c+'">'+esc(p.proto)+'</td>'+
+        '<td class="num">'+(p.size||0)+'</td>'+
+        '<td style="font-size:11.5px;color:'+(anom?c:'var(--muted)')+';font-weight:'+(anom?700:400)+'">'+esc(p.info)+'</td>'+
+        '</tr>';
+    }).join("");
+    $("lv-feed").innerHTML = html || '<tr><td colspan="6" class="muted" style="padding:16px;text-align:center">No packets captured yet.</td></tr>';
+  }
+  function lvTs(t){ var d=new Date((t||0)*1000);
+    return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+":"+
+      String(d.getSeconds()).padStart(2,"0")+"."+String(d.getMilliseconds()).padStart(3,"0"); }
+
+  /* ── rate chart (canvas, light-theme colours) ─────────────────────────── */
+  function _fit(c){var p=c.parentElement,d=window.devicePixelRatio||1;c.width=p.clientWidth*d;c.height=p.clientHeight*d;var x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,p.clientWidth,p.clientHeight];}
+  function lvDrawRate(pps, bps){
+    var cv=$("lv-rate"); if(!cv || !cv.parentElement.clientWidth) return;
+    var f=_fit(cv), g=f[0], w=f[1], h=f[2];
+    g.clearRect(0,0,w,h);
+    var n=Math.max(pps.length,1);
+    var mp=Math.max.apply(null,pps.concat([1]));
+    var mbps=bps.map(function(b){ return b/1e6; });
+    var mb=Math.max.apply(null,mbps.concat([0.001]));
+    var xs=function(i){ return (i/(n-1||1))*w; };
+    var accC=cssVar('--acc','#7C3AED'), okC=cssVar('--ok','#10B981'), gridC='rgba(100,116,139,.16)';
+    for(var gl=0; gl<=3; gl++){ var gy=h*(1-gl/3); g.strokeStyle=gridC; g.beginPath(); g.moveTo(0,gy); g.lineTo(w,gy); g.stroke(); }
+    g.beginPath(); g.moveTo(0,h);
+    pps.forEach(function(v,i){ g.lineTo(xs(i), h-(v/mp)*(h-6)); });
+    g.lineTo(w,h); g.closePath();
+    g.fillStyle="rgba(124,58,237,0.10)"; g.fill();
+    g.beginPath();
+    pps.forEach(function(v,i){ var y=h-(v/mp)*(h-6); i?g.lineTo(xs(i),y):g.moveTo(xs(i),y); });
+    g.strokeStyle=accC; g.lineWidth=1.8; g.stroke();
+    g.beginPath();
+    mbps.forEach(function(v,i){ var y=h-(v/mb)*(h-6); i?g.lineTo(xs(i),y):g.moveTo(xs(i),y); });
+    g.strokeStyle=okC; g.lineWidth=1.4; g.stroke();
+  }
+
+  /* ── flow sequence diagram (SVG, light-theme colours) ─────────────────── */
+  function lvRenderFlow(){
+    var hosts=LV.flowHosts, pkts=LV.flowPkts;
+    $("lv-flowmeta").textContent = hosts.length+" host"+(hosts.length===1?"":"s");
+    var wrap=$("lv-flowscroll"); var cw=wrap.clientWidth||400;
+    var ROW=28, AR=7, colW=hosts.length?cw/hosts.length:cw;
+    var svgH=Math.max(pkts.length*ROW,10);
+    function colX(ip){ var i=hosts.indexOf(ip); return i<0?-1:(i+0.5)*colW; }
+    var mutedC=cssVar('--muted','#475569'), stripe1='#FFFFFF', stripe2='#F8FAFC';
+    var s='<svg width="'+cw+'" height="'+(svgH+30)+'" style="display:block;font-family:var(--mono),monospace">';
+    s+='<defs>';
+    var seen={};
+    pkts.forEach(function(p){ if(!seen[p.proto]){ seen[p.proto]=1;
+      s+='<marker id="lvm-'+esc(p.proto)+'" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="'+pcol(p.proto)+'"/></marker>'; } });
+    s+='</defs>';
+    hosts.forEach(function(h){ var x=colX(h);
+      s+='<text x="'+x+'" y="14" text-anchor="middle" font-size="10" font-weight="700" fill="'+hostCol(h)+'">'+esc(shortIP(h))+'</text>';
+      s+='<line x1="'+x+'" y1="24" x2="'+x+'" y2="'+(svgH+26)+'" stroke="'+hostCol(h)+'" stroke-width="0.6" stroke-dasharray="2,8" opacity="0.3"/>'; });
+    if(!hosts.length){
+      s+='<text x="12" y="20" font-size="11" fill="'+mutedC+'">Waiting for traffic…</text>';
+    }
+    for(var i=0;i<pkts.length;i++){
+      var p=pkts[i], y=28+i*ROW+ROW/2, sx=colX(p.src), dx=colX(p.dst);
+      s+='<rect x="0" y="'+(28+i*ROW)+'" width="'+cw+'" height="'+ROW+'" fill="'+(i%2?stripe2:stripe1)+'"/>';
+      if(sx<0||dx<0||sx===dx) continue;
+      var col=pcol(p.proto), goR=dx>sx;
+      var x1=goR?sx+4:sx-4, x2=goR?dx-AR:dx+AR, mid=(sx+dx)/2;
+      var dt = i>0 ? (p.ts-pkts[i-1].ts)*1000 : 0;
+      var dStr = dt>0 ? (dt<1000?("+"+Math.round(dt)+"ms"):("+"+(dt/1000).toFixed(1)+"s")) : "";
+      if(dStr) s+='<text x="3" y="'+(y+4)+'" font-size="6.5" fill="'+mutedC+'" opacity="0.8">'+dStr+'</text>';
+      s+='<line x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'" stroke="'+col+'" stroke-width="1.3" opacity="0.9" marker-end="url(#lvm-'+esc(p.proto)+')"/>';
+      s+='<circle cx="'+sx+'" cy="'+y+'" r="2.8" fill="'+hostCol(p.src)+'" opacity="0.95"/>';
+      s+='<text x="'+mid+'" y="'+(y-6)+'" text-anchor="middle" font-size="8" font-weight="700" fill="'+col+'">'+esc(p.proto)+'</text>';
+      var info=(p.info||""); if(info.length>26) info=info.slice(0,26)+"\u2026";
+      s+='<text x="'+mid+'" y="'+(y+10)+'" text-anchor="middle" font-size="7" fill="'+mutedC+'" opacity="0.9">'+esc(info)+'</text>';
+    }
+    s+='</svg>';
+    wrap.innerHTML=s;
+    wrap.scrollTop=wrap.scrollHeight;
+  }
+
+  var _rt; window.addEventListener('resize', function(){ clearTimeout(_rt); _rt=setTimeout(function(){ lvDrawRate([],[]); },150); });
+})();
+</script>
+</body>
+</html>

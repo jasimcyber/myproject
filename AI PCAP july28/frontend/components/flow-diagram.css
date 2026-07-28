@@ -1,0 +1,270 @@
+/* ============================================================================
+ * flow-diagram.css  —  transaction-aware Flow Sequence Diagram
+ * Loaded as a static asset:  /frontend/components/flow-diagram.css
+ * Rendered by flow-diagram.js from window.ALL_PKTS.
+ * All selectors are scoped under #fr-root / .fr- to avoid colliding with the
+ * compiled engine's styles. Colours use the app's CSS vars with fallbacks so
+ * the panel tracks both the dark and light themes.
+ * ==========================================================================*/
+
+#fr-root{
+  /* ---- protocol / flow arrow colours -------------------------------------*/
+  --fr-dhcp:#4ade80;        /* DHCP / DORA family — aligned to PROTO_COLORS  */
+  --fr-arp:#f59e0b;         /* ARP — aligned to PROTO_COLORS                 */
+  --fr-disc:var(--acc,#7c5cff); /* EDP / LLDP discovery       */
+  --fr-igmp:#ec4899;        /* IGMP / multicast — aligned to PROTO_COLORS    */
+  --fr-tcp:#3b82f6;         /* already matches PROTO_COLORS  */
+  --fr-dns:#fbbf24;         /* aligned to PROTO_COLORS       */
+  --fr-eapol:#f97316;       /* EAPoL / EAP (802.1X) — already matches        */
+  --fr-other:#8a8aa0;
+  /* ---- node-type colours (single system, dark + light) -------------------*/
+  /* Hues chosen to stay distinct at 7–13px in both themes and to avoid the
+     app's --warn / --fr-dns amber. Shape (the glyph) is the primary channel;
+     colour reinforces. */
+  --nt-switch:#3b82f6;      /* blue    — L2 infrastructure    */
+  --nt-router:#8b5cf6;      /* violet  — L3 infrastructure    */
+  --nt-server:#14b8a6;      /* teal    — service endpoint     */
+  --nt-host:#94a3b8;        /* slate   — plain host / client  */
+  --nt-multicast:#ec4899;   /* pink    — one-to-group         */
+  --nt-broadcast:#64748b;   /* gray    — one-to-all           */
+  --nt-eapol-auth:#16a34a;  /* green   — authenticator (gate) */
+  --nt-eapol-supp:#f97316;  /* orange  — supplicant (seeker)  */
+  font-family:var(--sans,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif);
+  margin-top:18px;
+}
+
+/* ---- panel chrome ---------------------------------------------------------*/
+#fr-root .fr-panel{
+  background:var(--panel,#15151f);
+  border:1px solid var(--border,#262633);
+  border-radius:12px;
+  overflow:auto;
+  max-height:80vh;
+}
+#fr-root .fr-head{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:14px 16px;border-bottom:1px solid var(--border,#262633);
+}
+#fr-root .fr-title{
+  font-size:13px;letter-spacing:.13em;text-transform:uppercase;font-weight:700;
+  color:var(--acc,#7c5cff);margin:0;
+}
+#fr-root .fr-meta{font-size:12.5px;color:var(--muted,#8a8aa0);font-family:var(--mono,ui-monospace,monospace)}
+#fr-root .fr-spacer{flex:1}
+
+/* control widgets */
+#fr-root .fr-ctl-label{font-size:11px;color:var(--muted,#8a8aa0);text-transform:uppercase;letter-spacing:.09em}
+#fr-root .fr-seg{display:inline-flex;background:var(--bg,#0e0e14);border:1px solid var(--border,#262633);border-radius:8px;overflow:hidden}
+#fr-root .fr-seg button{background:none;border:0;color:var(--muted,#8a8aa0);font:inherit;font-size:12px;padding:6px 12px;cursor:pointer}
+#fr-root .fr-seg button.on{background:var(--acc,#7c5cff);color:#fff}
+#fr-root .fr-seg button:not(.on):hover{color:var(--text,#e8e8f0)}
+#fr-root .fr-toggle{background:var(--bg,#0e0e14);border:1px solid var(--border,#262633);color:var(--muted,#8a8aa0);font:inherit;font-size:12px;padding:6px 12px;border-radius:8px;cursor:pointer}
+#fr-root .fr-toggle.on{border-color:var(--acc,#7c5cff);color:var(--text,#e8e8f0)}
+
+/* zoom cluster — segmented − / % / + plus a Fit button */
+#fr-root .fr-zoom{display:inline-flex;align-items:stretch;background:var(--bg,#0e0e14);border:1px solid var(--border,#262633);border-radius:8px;overflow:hidden}
+#fr-root .fr-zoom button{background:none;border:0;border-left:1px solid var(--border,#262633);color:var(--muted,#8a8aa0);font:inherit;font-size:12px;padding:6px 11px;cursor:pointer;line-height:1}
+#fr-root .fr-zoom button:first-child{border-left:0}
+#fr-root .fr-zoom button:hover{color:var(--text,#e8e8f0);background:var(--hover,#1a1a26)}
+#fr-root .fr-zoom #fr-zoom-out,#fr-root .fr-zoom #fr-zoom-in{font-size:15px;font-weight:700;min-width:32px}
+#fr-root .fr-zoom #fr-zoom-pct{font-family:var(--mono,ui-monospace,monospace);min-width:52px;color:var(--text,#e8e8f0);font-variant-numeric:tabular-nums}
+#fr-root .fr-zoom #fr-zoom-fit{color:var(--acc,#7c5cff)}
+#fr-root .fr-zoom button:focus-visible{outline:2px solid var(--acc,#7c5cff);outline-offset:-2px}
+#fr-root .fr-zoom-hint{font-size:10.5px;color:var(--muted,#8a8aa0);opacity:.75;align-self:center;white-space:nowrap}
+@media (max-width:720px){#fr-root .fr-zoom-hint{display:none}}
+#fr-root .fr-select{background:var(--bg,#0e0e14);border:1px solid var(--border,#262633);color:var(--text,#e8e8f0);font:inherit;font-size:12px;padding:6px 10px;border-radius:8px;cursor:pointer}
+
+/* ---- lifeline headers -----------------------------------------------------*/
+#fr-root .fr-scroll{overflow:auto;max-height:calc(80vh - 60px)}
+#fr-root .fr-grid{display:grid;position:relative;min-width:820px}
+#fr-root .fr-lifehead{
+  position:sticky;top:0;z-index:6;display:grid;
+  background:var(--panel,#15151f);
+  border-bottom:1px solid var(--border,#262633);
+}
+/* single-row header: icon + name; address hidden until hover/click */
+#fr-root .fr-lh{padding:7px 8px;border-left:1px solid var(--border,#262633);border-top:2px solid transparent;
+  text-align:center;min-width:0;position:relative;cursor:pointer;overflow:hidden}
+#fr-root .fr-lh .fr-name{font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;min-width:0}
+#fr-root .fr-lh .fr-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fr-root .fr-lh .fr-ico{flex:0 0 auto;color:var(--muted,#8a8aa0)}
+#fr-root .fr-lh:hover{background:var(--hover,#1a1a26)}
+/* MAC/IP line: always shown for busy-talker (full) columns, ellipsised to one
+   line; clicking the header expands it to the full untruncated address. */
+#fr-root .fr-lh .fr-lh-detail{display:block;font-size:10px;color:var(--muted,#8a8aa0);
+  font-family:var(--mono,ui-monospace,monospace);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fr-root .fr-lh.open{overflow:visible}
+#fr-root .fr-lh.open .fr-lh-detail{white-space:normal;word-break:break-all;overflow:visible}
+
+/* ---- node-type colour system --------------------------------------------*/
+/* One rule set, eight types. The glyph (fr-ico) carries shape; these rules add
+   the reinforcing colour on: the icon, the header top-accent, a faint header
+   wash, the lifeline lane, and the minimap bar. data-type is emitted by
+   nodeType() in the JS from a single source, so header/lane/minimap never
+   diverge. */
+#fr-root .fr-lh .fr-ico{background:none!important;color:var(--muted,#8a8aa0)}
+#fr-root .fr-lh[data-type=switch]     .fr-ico{color:var(--nt-switch)}
+#fr-root .fr-lh[data-type=router]     .fr-ico{color:var(--nt-router)}
+#fr-root .fr-lh[data-type=server]     .fr-ico{color:var(--nt-server)}
+#fr-root .fr-lh[data-type=host]       .fr-ico,#fr-root .fr-lh[data-type=client] .fr-ico{color:var(--nt-host)}
+#fr-root .fr-lh[data-type=multicast]  .fr-ico{color:var(--nt-multicast)}
+#fr-root .fr-lh[data-type=broadcast]  .fr-ico{color:var(--nt-broadcast)}
+#fr-root .fr-lh[data-type=eapol-auth] .fr-ico{color:var(--nt-eapol-auth)}
+#fr-root .fr-lh[data-type=eapol-supp] .fr-ico{color:var(--nt-eapol-supp)}
+
+/* top accent + faint wash so node type reads before the label is even parsed */
+#fr-root .fr-lh[data-type=switch]     {border-top-color:var(--nt-switch);background:color-mix(in srgb,var(--nt-switch) 6%,transparent)}
+#fr-root .fr-lh[data-type=router]     {border-top-color:var(--nt-router);background:color-mix(in srgb,var(--nt-router) 6%,transparent)}
+#fr-root .fr-lh[data-type=server]     {border-top-color:var(--nt-server);background:color-mix(in srgb,var(--nt-server) 6%,transparent)}
+#fr-root .fr-lh[data-type=host],#fr-root .fr-lh[data-type=client]{border-top-color:var(--nt-host);background:color-mix(in srgb,var(--nt-host) 5%,transparent)}
+#fr-root .fr-lh[data-type=multicast]  {border-top-color:var(--nt-multicast);border-top-style:dashed;background:color-mix(in srgb,var(--nt-multicast) 6%,transparent)}
+#fr-root .fr-lh[data-type=broadcast]  {border-top-color:var(--nt-broadcast);border-top-style:dashed;background:color-mix(in srgb,var(--nt-broadcast) 7%,transparent)}
+#fr-root .fr-lh[data-type=eapol-auth] {border-top-color:var(--nt-eapol-auth);background:color-mix(in srgb,var(--nt-eapol-auth) 6%,transparent)}
+#fr-root .fr-lh[data-type=eapol-supp] {border-top-color:var(--nt-eapol-supp);background:color-mix(in srgb,var(--nt-eapol-supp) 6%,transparent)}
+
+/* idle column → thin clickable strip; the glyph (not a dot) still carries type */
+#fr-root .fr-lh.idle{padding:8px 0 6px;display:flex;align-items:flex-start;justify-content:center;opacity:.8}
+#fr-root .fr-lh.idle:hover{opacity:1;background:var(--hover,#1a1a26)}
+#fr-root .fr-lh.idle .fr-ico{flex:0 0 auto}
+#fr-root .fr-lh.fr-flash{animation:fr-flash 1.2s ease-out}
+@keyframes fr-flash{0%,40%{background:rgba(124,92,255,.28)}100%{background:transparent}}
+
+/* lane colours by node type (subtle — arrows stay the focal layer) */
+#fr-root .fr-lane[data-type=switch]    {border-left-color:color-mix(in srgb,var(--nt-switch) 42%,transparent)}
+#fr-root .fr-lane[data-type=router]    {border-left-color:color-mix(in srgb,var(--nt-router) 42%,transparent)}
+#fr-root .fr-lane[data-type=server]    {border-left-color:color-mix(in srgb,var(--nt-server) 38%,transparent)}
+#fr-root .fr-lane[data-type=host],#fr-root .fr-lane[data-type=client]{border-left-color:color-mix(in srgb,var(--nt-host) 30%,transparent)}
+#fr-root .fr-lane[data-type=multicast] {border-left-color:color-mix(in srgb,var(--nt-multicast) 36%,transparent)}
+#fr-root .fr-lane[data-type=broadcast] {border-left-color:color-mix(in srgb,var(--nt-broadcast) 36%,transparent)}
+#fr-root .fr-lane[data-type=eapol-auth]{border-left-color:color-mix(in srgb,var(--nt-eapol-auth) 40%,transparent)}
+#fr-root .fr-lane[data-type=eapol-supp]{border-left-color:color-mix(in srgb,var(--nt-eapol-supp) 40%,transparent)}
+#fr-root .fr-lane.idle{opacity:.4}
+
+#fr-root .fr-parked{color:var(--warn,#e0a020)}
+
+/* ---- overview minimap (activity density per host) ------------------------*/
+#fr-root .fr-mini-wrap{display:flex;align-items:stretch;gap:10px;padding:8px 16px;
+  border-bottom:1px solid var(--border,#262633)}
+#fr-root .fr-mini-lbl{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted,#8a8aa0);
+  align-self:center;flex:0 0 auto}
+#fr-root .fr-mini{display:flex;align-items:flex-end;gap:2px;height:34px;flex:1;min-width:0;overflow:hidden}
+#fr-root .fr-mini-cell{flex:1 1 0;min-width:3px;height:100%;display:flex;align-items:flex-end;justify-content:center;
+  cursor:pointer;border-radius:2px;background:var(--bg,#0e0e14)}
+#fr-root .fr-mini-cell:hover{outline:1px solid var(--acc,#7c5cff)}
+#fr-root .fr-mini-cell.sel{outline:1px solid var(--acc,#7c5cff)}
+#fr-root .fr-mini-cell.idle{opacity:.5}
+#fr-root .fr-mini-bar{width:100%;border-radius:2px 2px 0 0;background:var(--muted,#8a8aa0);min-height:2px}
+#fr-root .fr-mini-cell[data-type=switch] .fr-mini-bar{background:var(--nt-switch)}
+#fr-root .fr-mini-cell[data-type=router] .fr-mini-bar{background:var(--nt-router)}
+#fr-root .fr-mini-cell[data-type=server] .fr-mini-bar{background:var(--nt-server)}
+#fr-root .fr-mini-cell[data-type=host] .fr-mini-bar,#fr-root .fr-mini-cell[data-type=client] .fr-mini-bar{background:var(--nt-host)}
+#fr-root .fr-mini-cell[data-type=multicast] .fr-mini-bar{background:var(--nt-multicast)}
+#fr-root .fr-mini-cell[data-type=broadcast] .fr-mini-bar{background:var(--nt-broadcast)}
+#fr-root .fr-mini-cell[data-type=eapol-auth] .fr-mini-bar{background:var(--nt-eapol-auth)}
+#fr-root .fr-mini-cell[data-type=eapol-supp] .fr-mini-bar{background:var(--nt-eapol-supp)}
+
+/* vertical lifelines */
+#fr-root .fr-lanes{position:absolute;inset:0;z-index:0;pointer-events:none}
+#fr-root .fr-lane{position:absolute;top:0;bottom:0;border-left:1px dashed var(--border,#2c2c3c)}
+
+/* ---- rows -----------------------------------------------------------------*/
+#fr-root .fr-rows{position:relative;z-index:2}
+#fr-root .fr-txn{position:relative}
+#fr-root .fr-txn-head{display:grid;align-items:center;grid-template-columns:150px 1fr}
+#fr-root .fr-txn-head .fr-lbl{padding:7px 14px;font-size:12px;display:flex;align-items:center;gap:10px;letter-spacing:.02em}
+#fr-root .fr-txn-head .fr-chip{font-family:var(--mono,ui-monospace,monospace);font-size:11px;padding:1px 7px;border-radius:5px;border:1px solid currentColor;opacity:.85}
+#fr-root .fr-txn-head .fr-count{color:var(--muted,#8a8aa0);font-size:11px}
+#fr-root .fr-txn-head .fr-status{margin-left:auto;font-size:11px;font-family:var(--mono,ui-monospace,monospace)}
+#fr-root .fr-txn-band{position:absolute;left:0;top:0;bottom:0;width:3px}
+
+#fr-root .fr-row{display:grid;grid-template-columns:150px 1fr;align-items:center;min-height:52px;position:relative;cursor:pointer;transition:background .12s,opacity .12s;
+  /* Skip layout+paint of off-screen rows so large captures (tens of thousands
+     of rows) scroll smoothly. Every row stays in the DOM — clicks, expand and
+     find-in-page keep working; the browser just defers work for rows you can't
+     see. contain-intrinsic-size reserves each row's height so the scrollbar and
+     positions stay correct before a row is painted. */
+  content-visibility:auto;contain-intrinsic-size:auto 52px}
+#fr-root .fr-row + .fr-row{border-top:1px solid var(--border,#1d1d28)}
+#fr-root .fr-row:hover{background:var(--hover,#1a1a26)}
+#fr-root .fr-row.fr-dim{opacity:.26}
+#fr-root .fr-gutter{padding:0 8px 0 14px;display:flex;align-items:center;gap:9px;color:var(--muted,#8a8aa0)}
+#fr-root .fr-ts{font-family:var(--mono,ui-monospace,monospace);font-size:11px;min-width:50px;text-align:right}
+#fr-root .fr-delta{font-size:10px;color:var(--muted,#8a8aa0);opacity:.7;font-family:var(--mono,ui-monospace,monospace);min-width:46px}
+#fr-root .fr-stage{width:21px;height:21px;border-radius:6px;display:grid;place-items:center;font-size:10.5px;font-weight:800;color:#fff;flex:0 0 auto}
+
+/* arrow */
+#fr-root .fr-arrowcell{position:relative;height:52px;width:100%;min-width:0}
+#fr-root .fr-stem{position:absolute;top:50%;height:2px;border-radius:2px;transform:translateY(-50%)}
+#fr-root .fr-head-tri{position:absolute;top:50%;transform:translateY(-50%);width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent}
+/* open (hollow) arrowhead → destination is broadcast / multicast */
+#fr-root .fr-head-chev{position:absolute;top:50%;width:7px;height:7px;background:transparent}
+
+/* ---- flow-role channel: line-style encodes request / response / info -------
+   request  = solid, full weight (default)
+   response = dashed
+   info     = dotted + thinner + faded (periodic adverts / keepalives recede)
+   This is orthogonal to the arrowhead (which encodes destination scope). */
+#fr-root .role-resp .fr-stem{background-image:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 11px)!important;background-color:transparent!important}
+#fr-root .role-info .fr-stem{height:1px;opacity:.6;background-image:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px)!important;background-color:transparent!important}
+#fr-root .role-info .fr-head-tri{opacity:.6}
+#fr-root .role-info .fr-lab{font-weight:500;opacity:.82}
+#fr-root .role-req .fr-stem{height:2.5px}
+#fr-root .fr-lab{position:absolute;bottom:6px;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:600;letter-spacing:.02em;max-width:140px;overflow:hidden;text-overflow:ellipsis}
+#fr-root .fr-sz{position:absolute;top:6px;transform:translateX(-50%);white-space:nowrap;font-size:9.5px;color:var(--muted,#8a8aa0);font-family:var(--mono,ui-monospace,monospace)}
+
+/* ---- compact density mode -------------------------------------------------*/
+/* halves row height; byte-size + delta move to hover so the label centres on
+   the stem instead of stacking above/below it. */
+#fr-root .fr-compact .fr-row{min-height:30px;contain-intrinsic-size:auto 30px}
+#fr-root .fr-compact .fr-arrowcell{height:30px}
+#fr-root .fr-compact .fr-lab{bottom:auto;top:50%;transform:translate(-50%,-50%);
+  padding:0 5px;background:var(--panel,#15151f);border-radius:4px}
+#fr-root .fr-compact .fr-sz,#fr-root .fr-compact .fr-delta{display:none}
+#fr-root .fr-compact .fr-row:hover .fr-sz{display:block;top:1px}
+#fr-root .fr-compact .fr-row:hover .fr-delta{display:inline}
+#fr-root .fr-compact .fr-group{min-height:28px}
+#fr-root .fr-compact .fr-txn-head .fr-lbl{padding:4px 14px}
+#fr-root .fr-compact .fr-self-lab{bottom:auto;top:50%;transform:translateY(-50%);
+  padding:0 5px;background:var(--panel,#15151f);border-radius:4px}
+#fr-root .fr-compact .fr-self-sz{display:none}
+
+/* self-loop (gratuitous ARP etc.) */
+#fr-root .fr-selfloop{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:26px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%}
+#fr-root .fr-self-lab{position:absolute;bottom:6px;white-space:nowrap;font-size:11px;font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+#fr-root .fr-self-sz{position:absolute;top:7px;white-space:nowrap;font-size:9.5px;color:var(--muted,#8a8aa0);font-family:var(--mono,ui-monospace,monospace)}
+
+/* collapsed repeat group */
+#fr-root .fr-group{display:grid;grid-template-columns:150px 1fr;align-items:center;min-height:44px;cursor:pointer}
+#fr-root .fr-group:hover{background:var(--hover,#1a1a26)}
+#fr-root .fr-gbody{padding:0 14px;display:flex;align-items:center;gap:11px}
+#fr-root .fr-twirl{transition:transform .15s;color:var(--muted,#8a8aa0);font-size:11px}
+#fr-root .fr-group.open .fr-twirl{transform:rotate(90deg)}
+#fr-root .fr-gname{font-size:12.5px;font-weight:600}
+#fr-root .fr-gn{font-size:11px;color:var(--muted,#8a8aa0);font-family:var(--mono,ui-monospace,monospace)}
+#fr-root .fr-gspan{font-size:11px;color:var(--muted,#8a8aa0);margin-left:auto;font-family:var(--mono,ui-monospace,monospace)}
+#fr-root .fr-children{display:none}
+#fr-root .fr-children.open{display:block}
+
+/* legend + empty */
+#fr-root .fr-legend{padding:11px 16px 13px;font-size:12px;color:var(--muted,#8a8aa0);border-top:1px solid var(--border,#262633)}
+#fr-root .fr-legend-row{display:flex;gap:14px 16px;flex-wrap:wrap;align-items:center}
+#fr-root .fr-legend-row + .fr-legend-row{margin-top:9px;padding-top:9px;border-top:1px dashed var(--border,#262633)}
+#fr-root .fr-legend-cap{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted,#8a8aa0);
+  flex:0 0 62px;opacity:.85}
+#fr-root .fr-lg-node,#fr-root .fr-lg-proto{display:inline-flex;align-items:center;gap:6px;color:var(--text,#e8e8f0)}
+#fr-root .fr-lg-node .fr-ico{flex:0 0 auto;color:var(--muted,#8a8aa0)}
+#fr-root .fr-lg-node[data-type=switch]     .fr-ico{color:var(--nt-switch)}
+#fr-root .fr-lg-node[data-type=router]     .fr-ico{color:var(--nt-router)}
+#fr-root .fr-lg-node[data-type=server]     .fr-ico{color:var(--nt-server)}
+#fr-root .fr-lg-node[data-type=host]       .fr-ico{color:var(--nt-host)}
+#fr-root .fr-lg-node[data-type=multicast]  .fr-ico{color:var(--nt-multicast)}
+#fr-root .fr-lg-node[data-type=broadcast]  .fr-ico{color:var(--nt-broadcast)}
+#fr-root .fr-lg-node[data-type=eapol-auth] .fr-ico{color:var(--nt-eapol-auth)}
+#fr-root .fr-lg-node[data-type=eapol-supp] .fr-ico{color:var(--nt-eapol-supp)}
+#fr-root .fr-dot{width:10px;height:10px;border-radius:3px;display:inline-block;flex:0 0 auto}
+#fr-root .fr-dash{width:16px;height:0;border-top:2px dashed currentColor;display:inline-block;flex:0 0 auto;opacity:.7}
+#fr-root .fr-empty{padding:30px 16px;text-align:center;color:var(--muted,#8a8aa0);font-size:13px}
+
+/* Untyped lanes fall back to --border (adapts to light automatically); typed
+   lanes keep their color-mix node-type tint in both themes. */
+body.light #fr-root .fr-lane:not([data-type]){border-left-color:var(--border,#d0d0dc)}

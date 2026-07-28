@@ -1,0 +1,60 @@
+# AI Network PCAP Analyser — Python 3.14+ dependencies
+# Install with:  pip install -r requirements.txt
+#
+# ═════════════════════════════════════════════════════════════════════════════
+# SYSTEM PREREQUISITES (NOT pip-installable — install these separately)
+# ═════════════════════════════════════════════════════════════════════════════
+# Live ERSPAN capture shells out to `dumpcap` (preferred) or `tcpdump`. dumpcap
+# ships with Wireshark and, once the OS grants capture rights to that one small
+# binary, runs the capture UNPRIVILEGED — the Python app never needs sudo.
+#
+#   macOS:
+#     brew install --cask wireshark              # installs dumpcap + ChmodBPF
+#     sudo dseditgroup -o edit -a "$USER" -t user access_bpf
+#     # start a new login shell, then verify:  dumpcap -D
+#
+#   Ubuntu / Debian:
+#     sudo apt install wireshark tcpdump         # answer "Yes" to non-root capture
+#     sudo dpkg-reconfigure wireshark-common     # (if you missed the prompt) -> Yes
+#     sudo usermod -aG wireshark "$USER"         # then log out / back in
+#     # verify:  getcap "$(which dumpcap)"  ->  cap_net_admin,cap_net_raw=eip
+#     # if the caps are missing:
+#     #   sudo setcap cap_net_raw,cap_net_admin+eip "$(which dumpcap)"
+#
+# tcpdump is only the degraded fallback (packet/byte counts, no inner decode)
+# and is usually preinstalled. scapy (below) is an optional in-process fallback
+# that needs the same OS capture permissions as dumpcap.
+# ═════════════════════════════════════════════════════════════════════════════
+
+# ── SSH / remote switch capture ──────────────────────────────────────────────
+paramiko>=3.0.0
+scp>=0.15.0
+# Directly imported for SSH host-key / signature crypto (also a paramiko dependency).
+cryptography>=41.0.0
+
+# ── Telnet + TFTP capture (protocol=telnet when SSH is unavailable) ──────────
+tftpy>=0.8.0
+
+# ── Live ERSPAN capture ──────────────────────────────────────────────────────
+# Interface discovery for the analyzer IP (Bug 2: interface_for_ip / _iface).
+# Recommended: without it the code falls back to parsing `ifconfig`/`ip` output,
+# but installing psutil is the reliable path. Install directly with:
+#   pip3 install psutil
+psutil>=5.9.0
+# Optional in-process sniffer backend, used only if dumpcap is absent.
+scapy>=2.5.0
+
+# ── Numerical / ML features ──────────────────────────────────────────────────
+numpy>=1.26.0
+
+# ── Semantic search / AI embeddings (optional) ───────────────────────────────
+# Backs the inline RAG engine's embedding index (_STIndex / SentenceTransformer,
+# 'all-MiniLM-L6-v2') in AI_PCAP_merged.py. Without it, RAG falls back to TF-IDF.
+sentence-transformers>=3.0.0
+
+# ── Scaled deployment (Postgres + Redis backends) ────────────────────────────
+# NOT needed for local single-node runs (SQLite + in-memory sessions is the
+# default when DATABASE_URL / REDIS_URL are unset). When deploying with the
+# docker-compose stack, install the extra drivers:
+#     pip install -r requirements-scale.txt
+# See requirements-scale.txt and docs/scaling-architecture.md §1P.

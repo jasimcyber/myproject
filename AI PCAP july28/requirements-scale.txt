@@ -1,0 +1,33 @@
+# ══════════════════════════════════════════════════════════════════════════════
+#  Phase 1P — scaled-deployment dependencies (Postgres + Redis backends)
+#  NOT needed for local single-node runs: with DATABASE_URL / REDIS_URL unset,
+#  the app uses SQLite + in-memory sessions and none of these are imported.
+#
+#  Install only when pointing the app at Postgres/Redis:
+#      pip install -r requirements-scale.txt
+#
+#  ── SYSTEM SERVICES (NOT pip-installable) ────────────────────────────────────
+#  You also need the Postgres and Redis SERVERS running. Preferred: bring them up
+#  with the bundled stack (no host install):
+#      docker compose up -d           # postgres:16 + redis:7 + minio
+#  Or install them on the host directly:
+#      macOS:   brew install redis postgresql@16
+#      Debian:  sudo apt-get install redis-server postgresql-16
+#  Verified locally on macOS with redis 7/8 and postgresql@16.
+#
+#  ── Python 3.14 note ─────────────────────────────────────────────────────────
+#  Both drivers install cleanly on 3.14 (validated: psycopg 3.3.4, redis 8.0.1).
+#  If `psycopg[binary]` ever lacks a 3.14 wheel, use the pure build instead:
+#      macOS:   brew install libpq && pip install 'psycopg[pool]'
+#      Debian:  sudo apt-get install libpq5 && pip install 'psycopg[pool]'
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Postgres user store (psycopg 3 + its connection pool). Validated: 3.3.4 on Py3.14.
+psycopg[binary,pool]>=3.1
+
+# Redis session store. Validated: 8.0.1 on Py3.14.
+redis>=5.0
+
+# Object storage client for analysis blobs — WIRED IN AT PHASE 2, listed here so
+# the deployment image is complete. Not imported by Phase 1P code.
+# minio>=7.2

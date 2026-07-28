@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="al-bg" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%"   stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F0F4FF"/>
+    </linearGradient>
+    <linearGradient id="al-hex" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%"   stop-color="#4F8CFF"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="al-nb" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%"   stop-color="#6BA6FF"/>
+      <stop offset="100%" stop-color="#3B7CF0"/>
+    </linearGradient>
+    <linearGradient id="al-np" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0%"   stop-color="#9168E8"/>
+      <stop offset="100%" stop-color="#6D28D9"/>
+    </linearGradient>
+    <radialGradient id="al-core" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#00C4F0"/>
+      <stop offset="48%"  stop-color="#4F8CFF"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </radialGradient>
+    <filter id="al-glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="al-sg" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="1.1" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- Subtle shadow for light bg -->
+    <filter id="al-shadow">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#4F8CFF" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+
+  <!-- Light rounded-square background with subtle border -->
+  <rect width="64" height="64" rx="13" fill="url(#al-bg)" filter="url(#al-shadow)"/>
+  <rect width="64" height="64" rx="13" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Hexagon border -->
+  <polygon points="32,8 52.8,20 52.8,44 32,56 11.2,44 11.2,20"
+           fill="none" stroke="url(#al-hex)" stroke-width="1.5" opacity="0.8"/>
+
+  <!-- Spokes -->
+  <line x1="32" y1="32" x2="32" y2="18" stroke="#4F8CFF" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+  <line x1="32" y1="32" x2="44" y2="25" stroke="#5A7EF0" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+  <line x1="32" y1="32" x2="44" y2="39" stroke="#6B6CE0" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+  <line x1="32" y1="32" x2="32" y2="46" stroke="#7C3AED" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+  <line x1="32" y1="32" x2="20" y2="39" stroke="#7C3AED" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+  <line x1="32" y1="32" x2="20" y2="25" stroke="#6448E8" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- Outer mesh -->
+  <line x1="32" y1="18" x2="44" y2="25" stroke="#4F8CFF" stroke-width="0.8" opacity="0.28"/>
+  <line x1="44" y1="25" x2="44" y2="39" stroke="#6B6CE0" stroke-width="0.8" opacity="0.28"/>
+  <line x1="44" y1="39" x2="32" y2="46" stroke="#7C3AED" stroke-width="0.8" opacity="0.28"/>
+  <line x1="32" y1="46" x2="20" y2="39" stroke="#7C3AED" stroke-width="0.8" opacity="0.28"/>
+  <line x1="20" y1="39" x2="20" y2="25" stroke="#6448E8" stroke-width="0.8" opacity="0.28"/>
+  <line x1="20" y1="25" x2="32" y2="18" stroke="#4F8CFF" stroke-width="0.8" opacity="0.28"/>
+
+  <!-- Packet indicators -->
+  <rect x="30.5" y="23.5" width="3" height="3" rx="0.75" fill="#0EA5E9" opacity="0.88" filter="url(#al-sg)"/>
+  <rect x="39.5" y="27.5" width="3" height="3" rx="0.75" fill="#4F8CFF" opacity="0.82" filter="url(#al-sg)"/>
+
+  <!-- Outer nodes -->
+  <circle cx="32" cy="18" r="3.25" fill="url(#al-nb)" filter="url(#al-sg)"/>
+  <circle cx="44" cy="25" r="3.25" fill="url(#al-nb)" filter="url(#al-sg)"/>
+  <circle cx="44" cy="39" r="3.25" fill="url(#al-np)" filter="url(#al-sg)"/>
+  <circle cx="32" cy="46" r="3.25" fill="url(#al-np)" filter="url(#al-sg)"/>
+  <circle cx="20" cy="39" r="3.25" fill="url(#al-np)" filter="url(#al-sg)"/>
+  <circle cx="20" cy="25" r="3.25" fill="url(#al-nb)" filter="url(#al-sg)"/>
+
+  <!-- Center hub -->
+  <circle cx="32" cy="32" r="8.5" fill="none" stroke="#0EA5E9" stroke-width="0.6" opacity="0.25"/>
+  <circle cx="32" cy="32" r="6.5" fill="url(#al-core)" filter="url(#al-glow)"/>
+  <circle cx="32" cy="32" r="3"   fill="#FFFFFF" opacity="0.96"/>
+</svg>

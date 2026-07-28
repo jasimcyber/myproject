@@ -1,0 +1,196 @@
+<aside id="ai-analyst" aria-label="AI Protocol Analyst">
+
+  <!-- ===================================================================
+       Header — title + subtitle (status dot · model · via backend)
+       =================================================================== -->
+  <header class="analyst-header">
+    <div class="analyst-heading">
+      <h2 class="analyst-title">AI Protocol Analyst</h2>
+      <p class="analyst-sub">
+        <span class="analyst-status-dot" aria-hidden="true"></span>
+        <span class="analyst-sub-model">{{model_name}}</span>
+        <span class="analyst-sub-via">via {{backend}}</span>
+      </p>
+    </div>
+    <button type="button" class="analyst-icon-btn" data-action="widen" aria-label="Expand panel" title="Expand">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    </button>
+    <button type="button" class="analyst-icon-btn" data-action="collapse" aria-label="Close panel" title="Close">&#10005;</button>
+  </header>
+
+  <!-- ===================================================================
+       Model config — two rows (select+model / key+apply)
+       =================================================================== -->
+  <div class="analyst-config">
+    <div class="config-row">
+      <select class="analyst-select" aria-label="AI backend">
+        <option>Ollama</option>
+        <option>Claude</option>
+        <option>OpenAI</option>
+      </select>
+      <input class="analyst-input analyst-input--model" type="text" aria-label="Model name" value="{{model_name}}">
+    </div>
+    <div class="config-row">
+      <input class="analyst-input analyst-input--key" type="password" aria-label="API key" placeholder="API key">
+      <button type="button" class="analyst-apply">Apply</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       Tab bar — Chat (default) · RFC / EXOS · MCP
+       =================================================================== -->
+  <div class="analyst-tabs" role="tablist" aria-label="Analyst views">
+    <button type="button" class="analyst-tab" role="tab" id="tab-chat" aria-controls="pane-chat" aria-selected="true">&#128172; Chat</button>
+    <button type="button" class="analyst-tab" role="tab" id="tab-rfc" aria-controls="pane-rfc" aria-selected="false">&#128214; RFC / EXOS</button>
+    <button type="button" class="analyst-tab" role="tab" id="tab-mcp" aria-controls="pane-mcp" aria-selected="false">&#128268; MCP</button>
+  </div>
+
+  <!-- ===================================================================
+       Context strip
+       =================================================================== -->
+  <div class="analyst-context">
+    &#128230; <span class="ctx-file">{{filename}}</span>
+    <span class="ctx-sep">&middot;</span>
+    &#128268; <span id="analyst-ip" class="ctx-ip">{{switch_ip}}</span>
+    <span class="ctx-turns"><span id="analyst-turns" aria-live="polite">{{turn_count}}</span>/20 turns</span>
+  </div>
+
+  <!-- ===================================================================
+       Pane area (scrolls)
+       =================================================================== -->
+  <div class="analyst-panes">
+
+    <!-- PANE: Chat (landing) -->
+    <section class="analyst-pane" id="pane-chat" role="tabpanel" aria-labelledby="tab-chat">
+      <div class="chat-scroll" role="log" aria-live="polite" aria-relevant="additions">
+        <!-- Server omits the whole banner when findings_count = 0 -->
+        <button type="button" class="anomaly-banner">
+          <span class="anomaly-title">&#9670; {{findings_count}} ANOMALIES &middot; {{findings_severity}}</span>
+          <span class="anomaly-cta">Click to investigate &rarr;</span>
+        </button>
+        <!-- assistant/user message bubbles append here -->
+      </div>
+
+      <p class="analyst-label">Based on This Capture</p>
+      <div class="test-grid">
+        <button type="button" class="test-btn">&#9989; L2/L3 Compliance</button>
+        <button type="button" class="test-btn">&#128260; State Machine</button>
+        <button type="button" class="test-btn">&#9201;&#65039; Timing/Ordering</button>
+        <button type="button" class="test-btn">&#9889; Error Conditions</button>
+      </div>
+
+      <p class="analyst-label">PCAP Analysis</p>
+      <div class="test-grid">
+        <button type="button" class="pcap-btn">Stats</button>
+        <button type="button" class="pcap-btn">Security</button>
+        <button type="button" class="pcap-btn">TCP Sessions</button>
+        <button type="button" class="pcap-btn">Full Report</button>
+      </div>
+
+      <!-- Server omits the block if no suggestions; omits each empty card -->
+      <div class="try-asking">
+        <p class="analyst-label">Try Asking</p>
+        <button type="button" class="suggest-card">&#128161; {{suggestion_1}}</button>
+        <button type="button" class="suggest-card">&#128161; {{suggestion_2}}</button>
+        <button type="button" class="suggest-card">&#128161; {{suggestion_3}}</button>
+        <button type="button" class="suggest-card">&#128161; {{suggestion_4}}</button>
+      </div>
+
+      <p class="analyst-footnote">Answers reference this capture &mdash; the model sees decoded packets, not raw bytes.</p>
+
+      <!-- Cloned per message by ai-analyst.js -->
+      <template id="chat-msg-template">
+        <div class="msg" data-role="assistant"></div>
+      </template>
+    </section>
+
+    <!-- PANE: RFC / EXOS -->
+    <section class="analyst-pane" id="pane-rfc" role="tabpanel" aria-labelledby="tab-rfc" hidden>
+      <p class="analyst-label">Context</p>
+      <select class="analyst-select rfc-mode" id="rfc-mode" aria-label="Lookup context">
+        <option value="rfc">&#128214; RFC Standard</option>
+        <option value="exos">&#9881;&#65039; EXOS / Switch Engine</option>
+      </select>
+
+      <p class="analyst-label" id="rfc-section-label">RFC Analysis &mdash; Pick a Protocol</p>
+      <div class="chip-row" id="rfc-chip-row">
+        <button type="button" class="proto-chip rfc-chip" data-proto="ARP">ARP</button>
+        <button type="button" class="proto-chip rfc-chip" data-proto="DHCP">DHCP</button>
+        <button type="button" class="proto-chip rfc-chip" data-proto="TCP">TCP</button>
+        <button type="button" class="proto-chip rfc-chip" data-proto="SSH">SSH</button>
+        <button type="button" class="proto-chip rfc-chip" data-proto="LLDP">LLDP</button>
+        <button type="button" class="proto-chip rfc-chip" data-proto="DNS">DNS</button>
+        <button type="button" class="proto-chip rfc-chip" data-proto="OSPF">OSPF</button>
+      </div>
+
+      <div class="rfc-lookup">
+        <input class="analyst-input" type="text" aria-label="RFC number" placeholder="RFC # e.g. 793">
+        <button type="button" class="analyst-apply">Look up</button>
+      </div>
+
+      <div class="analyst-card" id="rfc-info">
+        <p>Select a protocol above or enter an RFC number to look up the standard, packet structure, and relevant details.</p>
+      </div>
+
+      <p class="analyst-footnote" id="rfc-footnote">Responses reference official RFC documentation.</p>
+    </section>
+
+    <!-- PANE: MCP -->
+    <section class="analyst-pane" id="pane-mcp" role="tabpanel" aria-labelledby="tab-mcp" hidden>
+      <p class="analyst-label analyst-label--accent">&#128268; Live Switch &mdash; EXOS-MCP-SERVER</p>
+      <div class="mcp-iprow">
+        <input class="analyst-input" type="text" id="mcp-ip" aria-label="Switch IP" placeholder="Switch IP (e.g. 10.127.32.224)" value="{{switch_ip}}">
+        <button type="button" class="mcp-set" disabled>Set</button>
+      </div>
+      <p class="mcp-helper">Queries in this tab are sent directly to the MCP server &mdash; not the AI. Include an IP or set it above.</p>
+
+      <div id="mcp-quick" class="mcp-quick">
+        <div class="mcp-quickhead">
+          <p class="analyst-label analyst-label--accent">Quick Actions</p>
+          <button type="button" class="mcp-hide">&#9650; Hide</button>
+        </div>
+
+        <div class="mcp-quick-groups">
+          <p class="mcp-group-label">Switching &amp; VLANs</p>
+          <div class="mcp-btn-row">
+            <button type="button" class="mcp-btn" data-prompt="Show me all VLANs">VLANs</button>
+            <button type="button" class="mcp-btn" data-prompt="Show all down ports">Down Ports</button>
+            <button type="button" class="mcp-btn" data-prompt="Get traffic stats for port 1:1">Port Stats</button>
+          </div>
+
+          <p class="mcp-group-label">System</p>
+          <div class="mcp-btn-row">
+            <button type="button" class="mcp-btn" data-prompt="Show all IP routes on VR-Default">Routes</button>
+            <button type="button" class="mcp-btn" data-prompt="What firmware is running?">Firmware</button>
+            <button type="button" class="mcp-btn" data-prompt="Show system health">Health</button>
+            <button type="button" class="mcp-btn" data-prompt="List all available tools">Tools</button>
+          </div>
+
+          <!-- Dynamic protocol buttons populated from capture analysis -->
+          <div id="mcp-detected" class="mcp-detected"></div>
+        </div>
+      </div>
+
+      <div class="mcp-divider" id="mcp-divider" role="separator" aria-orientation="horizontal" aria-label="Resize quick actions" tabindex="0" aria-valuemin="120" aria-valuenow="0"></div>
+
+      <div class="analyst-card">
+        <p><span class="accent-strong">MCP Mode</span> &mdash; queries here go directly to the <span class="accent-strong">exos-mcp-server</span>. Set a switch IP above or include it in your query (e.g. show vlans on 10.127.32.224).</p>
+        <p class="mcp-helper">Make sure the MCP server is running:</p>
+        <code class="code-chip">python3.10 main.py --transport sse --host 0.0.0.0 --port 8000</code>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===================================================================
+       Composer
+       =================================================================== -->
+  <div class="analyst-composer">
+    <textarea class="composer-input" id="composer-input" aria-label="Ask the analyst" placeholder="Ask about protocols, RFCs, analysis..."></textarea>
+    <button type="button" class="composer-send" aria-label="Send">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+    </button>
+    <button type="button" class="composer-clear" aria-label="Clear conversation">&#10005;</button>
+  </div>
+
+</aside>

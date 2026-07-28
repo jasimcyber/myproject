@@ -1,0 +1,812 @@
+/* ──────────────────────────────────────────────────────────────
+   Wireshark-parity views — colorful, high-contrast theme
+   Light surfaces · purple accent · per-protocol color coding
+   Relies on app vars: --bg --panel --card --border --hover
+                       --acc --acc2 --text --muted --mono --sans
+   ────────────────────────────────────────────────────────────── */
+
+:root{
+  /* protocol palette — aligned to canonical PROTO_COLORS (single source of truth) */
+  --ws-tcp:   #3b82f6;   /* was #2563EB */
+  --ws-udp:   #10b981;   /* was #0891B2 */
+  --ws-http:  #3b82f6;   /* was #16A34A */
+  --ws-https: #3b82f6;   /* was #059669 */
+  --ws-tls:   #14B8A6;   /* teal — no canonical equivalent, kept */
+  --ws-dns:   #fbbf24;   /* was #D97706 */
+  --ws-dhcp:  #4ade80;   /* was #EA580C */
+  --ws-icmp:  #ef4444;   /* was #DC2626 */
+  --ws-arp:   #f59e0b;   /* was #DB2777 — biggest mismatch fixed */
+  --ws-lldp:  #8b5cf6;   /* was #9333EA */
+  --ws-edp:   #7C3AED;   /* extreme purple — no canonical equivalent, kept */
+  --ws-stp:   #84cc16;   /* was #BE185D */
+  --ws-eth:   #64748B;   /* slate — no canonical equivalent, kept */
+  --ws-ipv6:  #06b6d4;   /* was #4F46E5 */
+
+  --ws-ok:    #10b981;
+  --ws-warn:  #f59e0b;
+  --ws-err:   #ef4444;
+  --ws-info:  #3b82f6;
+
+  --ws-shadow-xs: 0 1px 2px rgba(16,24,40,.05);
+  --ws-shadow-sm: 0 1px 3px rgba(16,24,40,.07), 0 1px 2px rgba(16,24,40,.04);
+  --ws-shadow-md: 0 4px 14px -4px rgba(16,24,40,.10), 0 2px 4px -1px rgba(16,24,40,.05);
+  --ws-ease: cubic-bezier(.2,.7,.2,1);
+}
+
+/* ──────────────────────────────────────────────────────────────
+   PANELS  (used everywhere — protocol stats cards, flow header, etc.)
+   ────────────────────────────────────────────────────────────── */
+.ws-panel{
+  position:relative;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  overflow:hidden;
+  margin-bottom:16px;
+  box-shadow:var(--ws-shadow-sm);
+  transition:box-shadow .2s var(--ws-ease), transform .2s var(--ws-ease);
+}
+.ws-panel:hover{
+  box-shadow:var(--ws-shadow-md);
+}
+/* gradient top accent — gives the white cards a brand-grounded edge */
+.ws-panel::before{
+  content:"";
+  position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg,
+              var(--acc, #7C3AED) 0%,
+              var(--acc2, #2563EB) 50%,
+              #06B6D4 100%);
+  opacity:.85;
+  z-index:1;
+  pointer-events:none;
+}
+
+/* Panel header — clearer hierarchy, bolder type, subtle tinted bg */
+.ws-ph{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:10px;
+  padding:13px 18px;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,
+              color-mix(in srgb, var(--acc, #7C3AED) 3.5%, var(--panel)) 0%,
+              var(--panel) 100%);
+  font:700 12.5px var(--sans);
+  color:var(--text);
+  letter-spacing:.02em;
+}
+.ws-ph > span:first-child{
+  display:inline-flex; align-items:center; gap:8px;
+  text-transform:uppercase; letter-spacing:.08em;
+  font-size:11.5px;
+  color:var(--text);
+}
+.ws-ph > span:first-child::before{
+  content:""; width:3px; height:14px; border-radius:2px;
+  background:linear-gradient(180deg, var(--acc,#7C3AED), var(--acc2,#2563EB));
+}
+.ws-pb{ padding:16px 18px; }
+
+/* ──────────────────────────────────────────────────────────────
+   TAB BUTTONS (Conversations, EDP/LLDP tabs, etc.)
+   ────────────────────────────────────────────────────────────── */
+.ws-tab-btn{
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:6px 14px;
+  font:600 11px var(--sans);
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  cursor:pointer;
+  margin-right:6px;
+  color:var(--muted);
+  transition:all .15s var(--ws-ease);
+}
+.ws-tab-btn:hover{
+  background:color-mix(in srgb, var(--acc,#7C3AED) 8%, var(--panel));
+  border-color:color-mix(in srgb, var(--acc,#7C3AED) 35%, var(--border));
+  color:var(--acc, #7C3AED);
+}
+.ws-tab-btn.active,
+.ws-tab-btn[aria-selected="true"]{
+  background:color-mix(in srgb, var(--acc,#7C3AED) 12%, var(--panel));
+  border-color:color-mix(in srgb, var(--acc,#7C3AED) 45%, var(--border));
+  color:var(--acc, #7C3AED);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--acc,#7C3AED) 10%, transparent);
+}
+
+/* ──────────────────────────────────────────────────────────────
+   FILTER BAR  ("Filter: tcp · ip 10.x · port 443 …")
+   Light grey bar at top of packet list
+   ────────────────────────────────────────────────────────────── */
+.ws-filter,
+input.ws-filter,
+input[placeholder*="Filter" i]{
+  background:linear-gradient(180deg, #FFFFFF, #F7F8FB);
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:10px 14px;
+  font:500 13px var(--mono);
+  color:var(--text);
+  outline:none;
+  box-shadow:inset 0 1px 2px rgba(15,23,42,.04);
+  transition:border-color .15s var(--ws-ease), box-shadow .15s var(--ws-ease);
+}
+.ws-filter:focus,
+input[placeholder*="Filter" i]:focus{
+  border-color:var(--acc, #7C3AED);
+  background:#FFFFFF;
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--acc,#7C3AED) 14%, transparent),
+             inset 0 1px 2px rgba(15,23,42,.02);
+}
+
+/* The filter "chips" inside the bar (tcp · ip 10.x · port 443 · …)
+   The host renders them as inline tokens; lift them with bg + tint. */
+.ws-filter-chip,
+.ws-chip{
+  display:inline-flex; align-items:center; gap:5px;
+  padding:3px 9px;
+  border-radius:6px;
+  font:600 11px var(--mono);
+  letter-spacing:.02em;
+  background:color-mix(in srgb, var(--acc,#7C3AED) 8%, var(--panel));
+  color:var(--acc, #7C3AED);
+  border:1px solid color-mix(in srgb, var(--acc,#7C3AED) 22%, transparent);
+}
+.ws-filter-chip[data-kind="proto"]{
+  background:color-mix(in srgb, var(--ws-tcp) 10%, var(--panel));
+  color:var(--ws-tcp);
+  border-color:color-mix(in srgb, var(--ws-tcp) 30%, transparent);
+}
+.ws-filter-chip[data-kind="ip"]{
+  background:color-mix(in srgb, var(--ws-info) 10%, var(--panel));
+  color:var(--ws-info);
+  border-color:color-mix(in srgb, var(--ws-info) 30%, transparent);
+}
+.ws-filter-chip[data-kind="port"]{
+  background:color-mix(in srgb, var(--ws-http) 10%, var(--panel));
+  color:var(--ws-http);
+  border-color:color-mix(in srgb, var(--ws-http) 30%, transparent);
+}
+.ws-filter-chip[data-kind="flag"]{
+  background:color-mix(in srgb, var(--ws-err) 10%, var(--panel));
+  color:var(--ws-err);
+  border-color:color-mix(in srgb, var(--ws-err) 30%, transparent);
+}
+.ws-filter-chip[data-kind="vlan"]{
+  background:color-mix(in srgb, var(--ws-lldp) 10%, var(--panel));
+  color:var(--ws-lldp);
+  border-color:color-mix(in srgb, var(--ws-lldp) 30%, transparent);
+}
+.ws-filter-chip[data-kind="mac"]{
+  background:color-mix(in srgb, var(--ws-dhcp) 10%, var(--panel));
+  color:var(--ws-dhcp);
+  border-color:color-mix(in srgb, var(--ws-dhcp) 30%, transparent);
+}
+
+/* ──────────────────────────────────────────────────────────────
+   PACKET TABLE  (#pt)  —  per-protocol colour coding via data-proto
+   ────────────────────────────────────────────────────────────── */
+#pt{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  font:500 12.5px var(--mono);
+  background:var(--card);
+}
+#pt thead th{
+  position:sticky; top:0; z-index:5;
+  background:linear-gradient(180deg, #F8FAFC, #EEF1F6);
+  color:var(--text);
+  font:700 10.5px var(--sans);
+  letter-spacing:.10em;
+  text-transform:uppercase;
+  padding:11px 12px;
+  text-align:left;
+  border-bottom:1px solid var(--border);
+  box-shadow:0 1px 0 var(--border);
+}
+#pt tbody td{
+  padding:7px 12px;
+  border-bottom:1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  white-space:nowrap;
+  vertical-align:middle;
+}
+#pt tbody tr{
+  background:var(--card);
+  transition:background .12s var(--ws-ease);
+  position:relative;
+}
+/* zebra */
+#pt tbody tr:nth-child(even){
+  background:color-mix(in srgb, var(--bg) 55%, var(--card));
+}
+#pt tbody tr:hover{
+  background:color-mix(in srgb, var(--acc,#7C3AED) 6%, var(--card));
+}
+
+/* Left protocol stripe — uses data-proto to colour-code each row.
+   The stripe is drawn via the first TD's box-shadow so we don't need
+   to add elements. Default to muted slate. */
+#pt tbody tr td:first-child{
+  position:relative;
+  font:700 11.5px var(--mono);
+  color:var(--muted);
+  padding-left:14px;
+}
+#pt tbody tr td:first-child::before{
+  content:"";
+  position:absolute; left:0; top:0; bottom:0;
+  width:3px;
+  background:var(--ws-eth);
+}
+/* Per-protocol stripe + protocol-cell tint */
+#pt tbody tr[data-proto="TCP"]   td:first-child::before{ background:var(--ws-tcp); }
+#pt tbody tr[data-proto="UDP"]   td:first-child::before{ background:var(--ws-udp); }
+#pt tbody tr[data-proto="HTTP"]  td:first-child::before{ background:var(--ws-http); }
+#pt tbody tr[data-proto="HTTPS"] td:first-child::before{ background:var(--ws-https); }
+#pt tbody tr[data-proto="TLS"]   td:first-child::before{ background:var(--ws-tls); }
+#pt tbody tr[data-proto="TLSV1.2"] td:first-child::before,
+#pt tbody tr[data-proto="TLSV1.3"] td:first-child::before{ background:var(--ws-tls); }
+#pt tbody tr[data-proto="DNS"]   td:first-child::before{ background:var(--ws-dns); }
+#pt tbody tr[data-proto="DHCP"]  td:first-child::before{ background:var(--ws-dhcp); }
+#pt tbody tr[data-proto="ICMP"]  td:first-child::before{ background:var(--ws-icmp); }
+#pt tbody tr[data-proto="ICMPV6"] td:first-child::before{ background:var(--ws-icmp); }
+#pt tbody tr[data-proto="ARP"]   td:first-child::before{ background:var(--ws-arp); }
+#pt tbody tr[data-proto="LLDP"]  td:first-child::before{ background:var(--ws-lldp); }
+#pt tbody tr[data-proto="EDP"]   td:first-child::before{ background:var(--ws-edp); }
+#pt tbody tr[data-proto="STP"]   td:first-child::before{ background:var(--ws-stp); }
+#pt tbody tr[data-proto="IPV6"]  td:first-child::before{ background:var(--ws-ipv6); }
+
+/* The PROTOCOL column — render the value as a colored pill.
+   We can't know the column index for sure, but the engine commonly
+   wraps the proto text in a span; if not we colour the visible text
+   via the data-proto attribute on the row using :is selectors below. */
+#pt tbody tr td .ws-proto,
+#pt tbody tr td.ws-proto-cell{
+  display:inline-block;
+  padding:2px 8px;
+  border-radius:4px;
+  font:700 10.5px var(--sans);
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  background:color-mix(in srgb, var(--ws-eth) 12%, transparent);
+  color:var(--ws-eth);
+  border:1px solid color-mix(in srgb, var(--ws-eth) 30%, transparent);
+}
+#pt tbody tr[data-proto="TCP"]   .ws-proto, #pt tbody tr[data-proto="TCP"]   td.ws-proto-cell{ background:color-mix(in srgb, var(--ws-tcp)   14%, transparent); color:var(--ws-tcp);   border-color:color-mix(in srgb, var(--ws-tcp)   30%, transparent); }
+#pt tbody tr[data-proto="UDP"]   .ws-proto, #pt tbody tr[data-proto="UDP"]   td.ws-proto-cell{ background:color-mix(in srgb, var(--ws-udp)   14%, transparent); color:var(--ws-udp);   border-color:color-mix(in srgb, var(--ws-udp)   30%, transparent); }
+#pt tbody tr[data-proto="HTTP"]  .ws-proto, #pt tbody tr[data-proto="HTTP"]  td.ws-proto-cell{ background:color-mix(in srgb, var(--ws-http)  14%, transparent); color:var(--ws-http);  border-color:color-mix(in srgb, var(--ws-http)  30%, transparent); }
+#pt tbody tr[data-proto="HTTPS"] .ws-proto, #pt tbody tr[data-proto="HTTPS"] td.ws-proto-cell{ background:color-mix(in srgb, var(--ws-https) 14%, transparent); color:var(--ws-https); border-color:color-mix(in srgb, var(--ws-https) 30%, transparent); }
+#pt tbody tr[data-proto="TLS"]   .ws-proto, #pt tbody tr[data-proto="TLS"]   td.ws-proto-cell{ background:color-mix(in srgb, var(--ws-tls)   14%, transparent); color:var(--ws-tls);   border-color:color-mix(in srgb, var(--ws-tls)   30%, transparent); }
+#pt tbody tr[data-proto="DNS"]   .ws-proto, #pt tbody tr[data-proto="DNS"]   td.ws-proto-cell{ background:color-mix(in srgb, var(--ws-dns)   14%, transparent); color:var(--ws-dns);   border-color:color-mix(in srgb, var(--ws-dns)   30%, transparent); }
+#pt tbody tr[data-proto="DHCP"]  .ws-proto, #pt tbody tr[data-proto="DHCP"]  td.ws-proto-cell{ background:color-mix(in srgb, var(--ws-dhcp)  14%, transparent); color:var(--ws-dhcp);  border-color:color-mix(in srgb, var(--ws-dhcp)  30%, transparent); }
+#pt tbody tr[data-proto="ICMP"]  .ws-proto, #pt tbody tr[data-proto="ICMP"]  td.ws-proto-cell{ background:color-mix(in srgb, var(--ws-icmp)  14%, transparent); color:var(--ws-icmp);  border-color:color-mix(in srgb, var(--ws-icmp)  30%, transparent); }
+#pt tbody tr[data-proto="ARP"]   .ws-proto, #pt tbody tr[data-proto="ARP"]   td.ws-proto-cell{ background:color-mix(in srgb, var(--ws-arp)   14%, transparent); color:var(--ws-arp);   border-color:color-mix(in srgb, var(--ws-arp)   30%, transparent); }
+#pt tbody tr[data-proto="LLDP"]  .ws-proto, #pt tbody tr[data-proto="LLDP"]  td.ws-proto-cell{ background:color-mix(in srgb, var(--ws-lldp)  14%, transparent); color:var(--ws-lldp);  border-color:color-mix(in srgb, var(--ws-lldp)  30%, transparent); }
+#pt tbody tr[data-proto="EDP"]   .ws-proto, #pt tbody tr[data-proto="EDP"]   td.ws-proto-cell{ background:color-mix(in srgb, var(--ws-edp)   14%, transparent); color:var(--ws-edp);   border-color:color-mix(in srgb, var(--ws-edp)   30%, transparent); }
+#pt tbody tr[data-proto="STP"]   .ws-proto, #pt tbody tr[data-proto="STP"]   td.ws-proto-cell{ background:color-mix(in srgb, var(--ws-stp)   14%, transparent); color:var(--ws-stp);   border-color:color-mix(in srgb, var(--ws-stp)   30%, transparent); }
+
+/* Fallback: if the engine didn't wrap the protocol cell, the text in
+   the 3rd column (PROTOCOL) is still bolded — colour via :nth-child(3).
+   This is safe because the engine's column order is stable: # · TIME · PROTOCOL · … */
+#pt tbody tr[data-proto] td:nth-child(3){
+  font:700 11.5px var(--sans);
+  letter-spacing:.04em;
+  color:var(--ws-eth);
+}
+#pt tbody tr[data-proto="TCP"]   td:nth-child(3){ color:var(--ws-tcp); }
+#pt tbody tr[data-proto="UDP"]   td:nth-child(3){ color:var(--ws-udp); }
+#pt tbody tr[data-proto="HTTP"]  td:nth-child(3){ color:var(--ws-http); }
+#pt tbody tr[data-proto="HTTPS"] td:nth-child(3){ color:var(--ws-https); }
+#pt tbody tr[data-proto="TLS"]   td:nth-child(3){ color:var(--ws-tls); }
+#pt tbody tr[data-proto="DNS"]   td:nth-child(3){ color:var(--ws-dns); }
+#pt tbody tr[data-proto="DHCP"]  td:nth-child(3){ color:var(--ws-dhcp); }
+#pt tbody tr[data-proto="ICMP"]  td:nth-child(3){ color:var(--ws-icmp); }
+#pt tbody tr[data-proto="ARP"]   td:nth-child(3){ color:var(--ws-arp); }
+#pt tbody tr[data-proto="LLDP"]  td:nth-child(3){ color:var(--ws-lldp); }
+#pt tbody tr[data-proto="EDP"]   td:nth-child(3){ color:var(--ws-edp); }
+#pt tbody tr[data-proto="STP"]   td:nth-child(3){ color:var(--ws-stp); }
+
+/* SRC / DEST columns — give them subtle differentiation:
+   SRC = purple-tinted (request origin), DEST = teal-tinted */
+#pt tbody td:nth-child(4){ color:var(--acc, #7C3AED); font-weight:600; }
+#pt tbody td:nth-child(5){ color:var(--muted); text-align:center; font-weight:600; }   /* arrow */
+#pt tbody td:nth-child(6){ color:#0D9488; font-weight:600; }                            /* dest  */
+#pt tbody td:nth-child(7){ color:var(--text); font-weight:600; }                        /* LEN   */
+
+/* TCP flag highlights — make RST/SYN/FIN immediately visible */
+#pt tbody tr[data-flags*="RST"]{
+  background:color-mix(in srgb, var(--ws-err) 6%, var(--card));
+}
+#pt tbody tr[data-flags*="RST"]:hover{
+  background:color-mix(in srgb, var(--ws-err) 11%, var(--card));
+}
+#pt tbody tr[data-flags*="SYN"]:not([data-flags*="ACK"]){
+  background:color-mix(in srgb, var(--ws-info) 6%, var(--card));
+}
+#pt tbody tr[data-flags*="FIN"]{
+  background:color-mix(in srgb, var(--ws-warn) 5%, var(--card));
+}
+
+/* Expert markers on rows */
+#pt tbody tr[data-expert="error"] td:nth-child(2){ box-shadow:inset 2px 0 0 var(--ws-err); }
+#pt tbody tr[data-expert="warn"]  td:nth-child(2){ box-shadow:inset 2px 0 0 var(--ws-warn); }
+#pt tbody tr[data-expert="note"]  td:nth-child(2){ box-shadow:inset 2px 0 0 var(--ws-info); }
+#pt tbody tr[data-expert="chat"]  td:nth-child(2){ box-shadow:inset 2px 0 0 var(--ws-ok); }
+
+/* Marked / starred row */
+#pt tbody tr.ws-marked{
+  background:linear-gradient(90deg,
+              color-mix(in srgb, #F59E0B 14%, var(--card)) 0%,
+              color-mix(in srgb, #F59E0B 4%, var(--card)) 60%,
+              var(--card) 100%);
+}
+/* Marked rows recolour the protocol stripe amber. The ★ itself lives on
+   ::after (see the bookmark rule in make_html) — putting it here would collide
+   with this 3px stripe and be clipped. The old glow was clipped by the cell's
+   overflow:hidden anyway, so it only smeared the stripe. */
+#pt tbody tr.ws-marked td:first-child::before{
+  background:#F59E0B !important;
+}
+
+/* Extra micro-columns added by the JS */
+.ws-delta    { color:var(--ws-info) !important; font-weight:600 !important; }
+.ws-stream-col{ color:var(--ws-tls)  !important; font-weight:700 !important; }
+.ws-vlan-col {
+  color:var(--ws-lldp) !important;
+  background:color-mix(in srgb, var(--ws-lldp) 10%, transparent);
+  border-radius:4px;
+  padding:1px 6px !important;
+  font-weight:700 !important;
+}
+
+/* ──────────────────────────────────────────────────────────────
+   MODAL  (Follow stream, expert details, find, …)
+   ────────────────────────────────────────────────────────────── */
+.ws-modal-overlay{
+  display:none; position:fixed; inset:0; z-index:99990;
+  background:radial-gradient(at 30% 20%,
+              color-mix(in srgb, var(--acc,#7C3AED) 18%, rgba(2,6,23,.55)) 0%,
+              rgba(2,6,23,.65) 60%);
+  backdrop-filter:blur(4px);
+  align-items:center; justify-content:center;
+  animation:ws-fade .15s var(--ws-ease);
+}
+.ws-modal-overlay.open{ display:flex; }
+.ws-modal{
+  position:relative;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:0;
+  width:min(820px, 95vw);
+  max-height:85vh;
+  display:flex; flex-direction:column;
+  box-shadow:0 24px 64px rgba(2,6,23,.45),
+             0 8px 16px rgba(2,6,23,.20),
+             0 0 0 1px color-mix(in srgb, var(--acc,#7C3AED) 12%, transparent);
+  overflow:hidden;
+  animation:ws-pop .18s var(--ws-ease);
+}
+.ws-modal::before{
+  content:"";
+  position:absolute; top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg, var(--acc,#7C3AED), var(--acc2,#2563EB), #06B6D4);
+}
+.ws-modal-hdr{
+  padding:16px 22px;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(180deg,
+              color-mix(in srgb, var(--acc,#7C3AED) 5%, var(--panel)) 0%,
+              var(--panel) 100%);
+  display:flex; justify-content:space-between; align-items:center;
+  font:700 14px var(--sans);
+  color:var(--text);
+}
+.ws-modal-body{ padding:18px 22px; overflow-y:auto; flex:1; }
+.ws-modal-close{
+  background:transparent;
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:6px 12px;
+  cursor:pointer;
+  font:700 11px var(--sans);
+  color:var(--muted);
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  transition:all .15s var(--ws-ease);
+}
+.ws-modal-close:hover{
+  background:color-mix(in srgb, var(--ws-err) 10%, transparent);
+  border-color:color-mix(in srgb, var(--ws-err) 30%, transparent);
+  color:var(--ws-err);
+}
+
+/* Follow-stream body — dark code panel for readability of raw payloads */
+.ws-stream-body{
+  font:400 12px var(--mono);
+  white-space:pre-wrap; word-break:break-all;
+  background:#0F172A;
+  color:#E2E8F0;
+  border:1px solid #1E293B;
+  border-radius:8px;
+  padding:14px 16px;
+  max-height:400px;
+  overflow-y:auto;
+  line-height:1.55;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.3);
+}
+.ws-stream-body::-webkit-scrollbar{ width:10px; }
+.ws-stream-body::-webkit-scrollbar-thumb{
+  background:#334155; border-radius:6px; border:2px solid #0F172A;
+}
+
+/* ──────────────────────────────────────────────────────────────
+   EXPERT INFO categories — vivid status colors
+   ────────────────────────────────────────────────────────────── */
+.ws-expert-error{
+  color:var(--ws-err);
+  font:700 11.5px var(--sans);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  padding:4px 10px;
+  background:color-mix(in srgb, var(--ws-err) 10%, transparent);
+  border-left:3px solid var(--ws-err);
+  border-radius:0 4px 4px 0;
+  display:inline-block;
+}
+.ws-expert-warn{
+  color:var(--ws-warn);
+  font:700 11.5px var(--sans);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  padding:4px 10px;
+  background:color-mix(in srgb, var(--ws-warn) 10%, transparent);
+  border-left:3px solid var(--ws-warn);
+  border-radius:0 4px 4px 0;
+  display:inline-block;
+}
+.ws-expert-note{
+  color:var(--ws-info);
+  font:700 11.5px var(--sans);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  padding:4px 10px;
+  background:color-mix(in srgb, var(--ws-info) 10%, transparent);
+  border-left:3px solid var(--ws-info);
+  border-radius:0 4px 4px 0;
+  display:inline-block;
+}
+.ws-expert-chat{
+  color:var(--ws-ok);
+  font:700 11.5px var(--sans);
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  padding:4px 10px;
+  background:color-mix(in srgb, var(--ws-ok) 10%, transparent);
+  border-left:3px solid var(--ws-ok);
+  border-radius:0 4px 4px 0;
+  display:inline-block;
+}
+
+/* Find input */
+.ws-find-input{
+  width:100%;
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px 14px;
+  font:500 13px var(--mono);
+  color:var(--text);
+  outline:none;
+  transition:border-color .15s var(--ws-ease), box-shadow .15s var(--ws-ease);
+}
+.ws-find-input:focus{
+  border-color:var(--acc, #7C3AED);
+  background:var(--panel);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--acc,#7C3AED) 14%, transparent);
+}
+
+/* ──────────────────────────────────────────────────────────────
+   PROTOCOL STATS DASHBOARD  (screenshot #3)
+   These rules are scoped to the dashboard's classes; if some don't
+   match the host engine's markup, they're inert.
+   ────────────────────────────────────────────────────────────── */
+
+/* Stat / KPI cards (Bandwidth, TCP Session Health, Req/Resp Ratios) */
+.ws-stat-card,
+.stat-card,
+.ws-kpi-card{
+  position:relative;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px 20px;
+  box-shadow:var(--ws-shadow-sm);
+  overflow:hidden;
+}
+.ws-stat-card::before,
+.stat-card::before,
+.ws-kpi-card::before{
+  content:"";
+  position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg, var(--acc,#7C3AED), var(--acc2,#2563EB));
+}
+.ws-stat-card .title,
+.stat-card .title,
+.ws-stat-title{
+  font:700 11px var(--sans);
+  text-transform:uppercase;
+  letter-spacing:.10em;
+  color:var(--muted);
+  margin-bottom:14px;
+  display:flex; align-items:center; gap:8px;
+}
+.ws-stat-title::before{
+  content:""; width:6px; height:6px; border-radius:50%;
+  background:var(--acc,#7C3AED);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--acc,#7C3AED) 18%, transparent);
+}
+
+/* Bandwidth-by-protocol bars */
+.ws-bw-row,
+.bw-row{
+  display:flex; align-items:center; gap:12px;
+  padding:5px 0;
+  font:600 12px var(--mono);
+}
+.ws-bw-label{
+  min-width:60px;
+  font:700 11px var(--sans);
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--text);
+}
+.ws-bw-track{
+  flex:1; height:8px; border-radius:6px;
+  background:color-mix(in srgb, var(--border) 100%, transparent);
+  overflow:hidden;
+  box-shadow:inset 0 1px 2px rgba(15,23,42,.06);
+}
+.ws-bw-fill{
+  height:100%;
+  background:linear-gradient(90deg, var(--acc,#7C3AED), var(--acc2,#2563EB));
+  border-radius:6px;
+  transition:width .5s var(--ws-ease);
+  box-shadow:0 0 8px -2px color-mix(in srgb, var(--acc,#7C3AED) 50%, transparent);
+}
+.ws-bw-fill[data-proto="TCP"]   { background:linear-gradient(90deg, var(--ws-tcp), color-mix(in srgb, var(--ws-tcp) 60%, white)); }
+.ws-bw-fill[data-proto="UDP"]   { background:linear-gradient(90deg, var(--ws-udp), color-mix(in srgb, var(--ws-udp) 60%, white)); }
+.ws-bw-fill[data-proto="DNS"]   { background:linear-gradient(90deg, var(--ws-dns), color-mix(in srgb, var(--ws-dns) 60%, white)); }
+.ws-bw-fill[data-proto="HTTP"]  { background:linear-gradient(90deg, var(--ws-http), color-mix(in srgb, var(--ws-http) 60%, white)); }
+.ws-bw-fill[data-proto="HTTPS"] { background:linear-gradient(90deg, var(--ws-https), color-mix(in srgb, var(--ws-https) 60%, white)); }
+.ws-bw-fill[data-proto="TLS"]   { background:linear-gradient(90deg, var(--ws-tls), color-mix(in srgb, var(--ws-tls) 60%, white)); }
+.ws-bw-fill[data-proto="ICMP"]  { background:linear-gradient(90deg, var(--ws-icmp), color-mix(in srgb, var(--ws-icmp) 60%, white)); }
+.ws-bw-fill[data-proto="ARP"]   { background:linear-gradient(90deg, var(--ws-arp), color-mix(in srgb, var(--ws-arp) 60%, white)); }
+.ws-bw-fill[data-proto="LLDP"]  { background:linear-gradient(90deg, var(--ws-lldp), color-mix(in srgb, var(--ws-lldp) 60%, white)); }
+.ws-bw-fill[data-proto="EDP"]   { background:linear-gradient(90deg, var(--ws-edp), color-mix(in srgb, var(--ws-edp) 60%, white)); }
+.ws-bw-fill[data-proto="DHCP"]  { background:linear-gradient(90deg, var(--ws-dhcp), color-mix(in srgb, var(--ws-dhcp) 60%, white)); }
+.ws-bw-fill[data-proto="STP"]   { background:linear-gradient(90deg, var(--ws-stp), color-mix(in srgb, var(--ws-stp) 60%, white)); }
+.ws-bw-value{
+  min-width:60px; text-align:right;
+  font:700 12px var(--mono);
+  color:var(--text);
+}
+
+/* Collapsible "▶ TCP Flags / ICMP Types / ARP Analysis / Services" buttons */
+.ws-coll-btn,
+.coll-btn,
+details > summary{
+  cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px;
+  padding:7px 14px;
+  border-radius:8px;
+  background:color-mix(in srgb, var(--acc,#7C3AED) 6%, var(--panel));
+  border:1px solid color-mix(in srgb, var(--acc,#7C3AED) 22%, var(--border));
+  color:var(--acc,#7C3AED);
+  font:700 12px var(--sans);
+  letter-spacing:.02em;
+  transition:all .15s var(--ws-ease);
+  margin-right:8px; margin-bottom:8px;
+}
+.ws-coll-btn:hover,
+.coll-btn:hover,
+details > summary:hover{
+  background:color-mix(in srgb, var(--acc,#7C3AED) 12%, var(--panel));
+  border-color:var(--acc,#7C3AED);
+}
+
+/* "Services Detected" count chip */
+.ws-count-chip,
+.services-count{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:24px; height:22px; padding:0 8px;
+  border-radius:999px;
+  background:linear-gradient(135deg, var(--acc,#7C3AED), var(--acc2,#2563EB));
+  color:#fff;
+  font:700 11px var(--mono);
+  box-shadow:0 2px 6px -1px color-mix(in srgb, var(--acc,#7C3AED) 50%, transparent);
+}
+
+/* The big "🧙 Ask AI for complete analysis" CTA */
+.ws-ai-btn,
+.ask-ai-btn{
+  display:inline-flex; align-items:center; gap:8px;
+  padding:11px 18px;
+  background:linear-gradient(135deg, var(--acc,#7C3AED) 0%, var(--acc2,#2563EB) 100%);
+  color:#fff;
+  border:none;
+  border-radius:10px;
+  font:700 13px var(--sans);
+  letter-spacing:.01em;
+  cursor:pointer;
+  box-shadow:0 8px 24px -8px color-mix(in srgb, var(--acc,#7C3AED) 55%, transparent),
+             0 2px 4px -1px  color-mix(in srgb, var(--acc,#7C3AED) 25%, transparent),
+             inset 0 1px 0 rgba(255,255,255,.2);
+  transition:all .15s var(--ws-ease);
+}
+.ws-ai-btn:hover,
+.ask-ai-btn:hover{
+  filter:brightness(1.08);
+  box-shadow:0 12px 32px -8px color-mix(in srgb, var(--acc,#7C3AED) 65%, transparent),
+             0 3px 6px -1px  color-mix(in srgb, var(--acc,#7C3AED) 35%, transparent),
+             inset 0 1px 0 rgba(255,255,255,.25);
+}
+.ws-ai-btn:active,
+.ask-ai-btn:active{ transform:translateY(1px); }
+
+/* Topology / floating dock at bottom — light pill so labels are readable */
+.ws-dock,
+.topology-views,
+.topology-dock{
+  background:#FFFFFF;
+  border:1px solid #E2E8F0;
+  border-radius:14px;
+  padding:8px 12px;
+  box-shadow:0 16px 40px -8px rgba(15,23,42,.18),
+             0 4px 12px rgba(15,23,42,.08);
+  color:#1E293B;
+  display:inline-flex; align-items:center; gap:10px;
+}
+.ws-dock .pill,
+.topology-views .pill,
+.topology-dock .pill{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:6px 12px;
+  border-radius:8px;
+  background:#F1F5F9;
+  border:1px solid #E2E8F0;
+  color:#334155;
+  font:600 12px var(--sans);
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background .15s, border-color .15s, color .15s, box-shadow .15s;
+}
+.ws-dock .pill:hover,
+.topology-dock .pill:hover{
+  background:#E2E8F0;
+  border-color:#CBD5E1;
+}
+.ws-dock .pill.active,
+.topology-dock .pill.active,
+.topology-dock .pill.active:hover{
+  /* Same indigo -> violet ramp the app already uses for its selected/primary
+     controls (New Capture, the AI Analyst toggle: linear-gradient(135deg,
+     #4f46e5, #7c3aed)). The previous cyan fill + 16px glow was the only cyan
+     in the shell and read as a foreign element. */
+  background:linear-gradient(135deg, #4f46e5, #7c3aed);
+  border-color:transparent;
+  color:#fff;
+  /* Restrained lift instead of a neon glow. */
+  box-shadow:0 2px 8px -1px rgba(79,70,229,.42);
+  cursor:default;
+}
+/* On the gradient a coloured dot muddies; keep it as a light marker. */
+.topology-dock .pill.active .dot{
+  background:rgba(255,255,255,.92) !important;
+  box-shadow:0 0 0 2px rgba(255,255,255,.25);
+}
+/* Status dot. Needs an explicit box: a bare <span> is inline, so width/height
+   were ignored and the colour dots never rendered. */
+.topology-dock .pill .dot{
+  display:inline-block; flex:0 0 auto;
+  width:7px; height:7px; border-radius:50%;
+}
+.topology-dock .dock-label{
+  font:700 10px var(--sans);
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:#64748B;
+  padding-right:2px;
+}
+/* Dark theme hosts: keep the dock readable without restyling every pill. */
+body.dark .topology-dock,
+:root[data-theme="dark"] .topology-dock{
+  background:#0F172A; border-color:#1E293B; color:#E2E8F0;
+}
+body.dark .topology-dock .pill,
+:root[data-theme="dark"] .topology-dock .pill{
+  background:#1E293B; border-color:#334155; color:#CBD5E1;
+}
+
+/* ──────────────────────────────────────────────────────────────
+   FLOW DIAGRAM  (screenshot #2 — dark theme is host-driven)
+   Add multi-protocol arrow coloring + host card glows.
+   ────────────────────────────────────────────────────────────── */
+.flow-arrow,
+.ws-flow-arrow{
+  stroke:var(--acc,#7C3AED);
+  stroke-width:2;
+  filter:drop-shadow(0 0 4px color-mix(in srgb, var(--acc,#7C3AED) 45%, transparent));
+}
+.flow-arrow[data-proto="TCP"],   .ws-flow-arrow[data-proto="TCP"]   { stroke:var(--ws-tcp);   filter:drop-shadow(0 0 4px color-mix(in srgb, var(--ws-tcp) 50%, transparent)); }
+.flow-arrow[data-proto="UDP"],   .ws-flow-arrow[data-proto="UDP"]   { stroke:var(--ws-udp);   filter:drop-shadow(0 0 4px color-mix(in srgb, var(--ws-udp) 50%, transparent)); }
+.flow-arrow[data-proto="DNS"],   .ws-flow-arrow[data-proto="DNS"]   { stroke:var(--ws-dns);   filter:drop-shadow(0 0 4px color-mix(in srgb, var(--ws-dns) 50%, transparent)); }
+.flow-arrow[data-proto="HTTP"],  .ws-flow-arrow[data-proto="HTTP"]  { stroke:var(--ws-http);  filter:drop-shadow(0 0 4px color-mix(in srgb, var(--ws-http) 50%, transparent)); }
+.flow-arrow[data-proto="HTTPS"], .ws-flow-arrow[data-proto="HTTPS"] { stroke:var(--ws-https); filter:drop-shadow(0 0 4px color-mix(in srgb, var(--ws-https) 50%, transparent)); }
+.flow-arrow[data-proto="TLS"],   .ws-flow-arrow[data-proto="TLS"]   { stroke:var(--ws-tls);   filter:drop-shadow(0 0 4px color-mix(in srgb, var(--ws-tls) 50%, transparent)); }
+.flow-arrow[data-proto="ICMP"],  .ws-flow-arrow[data-proto="ICMP"]  { stroke:var(--ws-icmp);  filter:drop-shadow(0 0 4px color-mix(in srgb, var(--ws-icmp) 50%, transparent)); }
+.flow-arrow[data-proto="ARP"],   .ws-flow-arrow[data-proto="ARP"]   { stroke:var(--ws-arp);   filter:drop-shadow(0 0 4px color-mix(in srgb, var(--ws-arp) 50%, transparent)); }
+.flow-arrow[data-proto="LLDP"],  .ws-flow-arrow[data-proto="LLDP"]  { stroke:#A78BFA;         filter:drop-shadow(0 0 4px rgba(167,139,250,.55)); }
+.flow-arrow[data-proto="EDP"],   .ws-flow-arrow[data-proto="EDP"]   { stroke:#C4B5FD;         filter:drop-shadow(0 0 4px rgba(196,181,253,.55)); }
+.flow-arrow[data-proto="DHCP"],  .ws-flow-arrow[data-proto="DHCP"]  { stroke:var(--ws-dhcp);  filter:drop-shadow(0 0 4px color-mix(in srgb, var(--ws-dhcp) 50%, transparent)); }
+.flow-arrow[data-proto="STP"],   .ws-flow-arrow[data-proto="STP"]   { stroke:#F472B6;         filter:drop-shadow(0 0 4px rgba(244,114,182,.55)); }
+
+/* Flow diagram protocol label pills (EDP / LLDP / etc.) */
+.flow-label{
+  font:700 11px var(--sans);
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.flow-host-card,
+.ws-flow-host{
+  background:#FFFFFF;
+  border:1px solid #E2E8F0;
+  border-radius:10px;
+  padding:10px 16px;
+  color:#0F172A;
+  font:700 13px var(--mono);
+  box-shadow:0 1px 2px rgba(15,23,42,.05),
+             0 1px 3px rgba(15,23,42,.06);
+  text-align:center;
+}
+.flow-host-card .host-label,
+.ws-flow-host .host-label{
+  display:block;
+  font:500 10px var(--sans);
+  letter-spacing:.10em;
+  text-transform:uppercase;
+  color:#64748B;
+  margin-top:2px;
+}
+
+/* DAT chips on left rail — soft amber on light */
+.flow-dat,
+.ws-flow-dat{
+  background:#FEF3C7;
+  border:1px solid #FCD34D;
+  color:#92400E;
+  border-radius:6px;
+  padding:2px 8px;
+  font:700 10px var(--mono);
+  letter-spacing:.05em;
+}
+
+/* ──────────────────────────────────────────────────────────────
+   ANIMATIONS
+   ────────────────────────────────────────────────────────────── */
+@keyframes ws-fade{
+  from{ opacity:0; }
+  to  { opacity:1; }
+}
+@keyframes ws-pop{
+  from{ opacity:0; transform:translateY(8px) scale(.98); }
+  to  { opacity:1; transform:translateY(0)   scale(1);    }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .ws-modal-overlay, .ws-modal{ animation:none; }
+  *{ transition:none !important; }
+}
